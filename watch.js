@@ -39,7 +39,7 @@ export class Watch {
       const image = new Image();
       image.decoding = 'async';
       image.onload = () => { image.ready = true; this.onReady(); };
-      image.src = `tiles/${key}.webp`;
+      image.src = new URL(`tiles/${key}.webp`, import.meta.url);
       this.tiles.set(key, image);
     }
     const image = this.tiles.get(key);

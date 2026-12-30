@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WristMap · Turistické mapy pro Apple Watch</title>
+<meta name="description" content="WristMap je pořádná turistická mapa pro Apple Watch. Ukáže pěšiny, najde cestu a řekne vám, jestli se vrátíte před setměním, se signálem i bez něj.">
+<meta property="og:title" content="WristMap · Turistické mapy pro Apple Watch">
+<meta property="og:description" content="Celá túra na zápěstí. Pěšiny, navigace, kopce a denní světlo, se signálem i bez něj.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://markdavidburke.github.io/wristmap-site/cs/">
+<meta property="og:image" content="https://markdavidburke.github.io/wristmap-site/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9dbbee">
+<!--alternates--><link rel="canonical" href="https://markdavidburke.github.io/wristmap-site/cs/">
+<link rel="alternate" hreflang="x-default" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="en" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="de" href="https://markdavidburke.github.io/wristmap-site/de/">
+<link rel="alternate" hreflang="fr" href="https://markdavidburke.github.io/wristmap-site/fr/">
+<link rel="alternate" hreflang="es" href="https://markdavidburke.github.io/wristmap-site/es/">
+<link rel="alternate" hreflang="it" href="https://markdavidburke.github.io/wristmap-site/it/">
+<link rel="alternate" hreflang="pt-BR" href="https://markdavidburke.github.io/wristmap-site/pt-br/">
+<link rel="alternate" hreflang="pl" href="https://markdavidburke.github.io/wristmap-site/pl/">
+<link rel="alternate" hreflang="cs" href="https://markdavidburke.github.io/wristmap-site/cs/">
+<link rel="alternate" hreflang="nl" href="https://markdavidburke.github.io/wristmap-site/nl/">
+<link rel="alternate" hreflang="ja" href="https://markdavidburke.github.io/wristmap-site/ja/">
+<link rel="alternate" hreflang="ko" href="https://markdavidburke.github.io/wristmap-site/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://markdavidburke.github.io/wristmap-site/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://markdavidburke.github.io/wristmap-site/zh-hant/"><!--/alternates-->
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/icon.png">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="home">
+<a class="skip" href="#phone">Přeskočit túru</a>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="100 250 830 480" aria-hidden="true"><path d="M150 675 317 500 408 583 565 345 667 482 731 428 872 630"/><circle cx="565" cy="345" r="79"/><circle class="core" cx="565" cy="345" r="39"/></svg>WristMap</a>
+  <nav aria-label="Hlavní"><a href="#phone">Pro iPhone</a><a href="#where">Kde to funguje</a><a href="support.html">Podpora</a></nav>
+  <!--languages--><details class="languages"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>Čeština</span></summary><div><a href="../" lang="en-GB" hreflang="en-GB">English</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href="../fr/" lang="fr" hreflang="fr">Français</a><a href="../es/" lang="es" hreflang="es">Español</a><a href="../it/" lang="it" hreflang="it">Italiano</a><a href="../pt-br/" lang="pt-BR" hreflang="pt-BR">Português (BR)</a><a href="../pl/" lang="pl" hreflang="pl">Polski</a><a href="../cs/" lang="cs" hreflang="cs" aria-current="true">Čeština</a><a href="../nl/" lang="nl" hreflang="nl">Nederlands</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></div></details><!--/languages-->
+</header>
+
+<main>
+<section class="day" id="day" aria-label="Celodenní túra s WristMap">
+  <div class="wrist" aria-hidden="true">
+    <div class="watch" id="watch">
+      <img class="body" src="../images/watch.svg" width="1155" height="1800" alt="">
+      <div class="screen">
+        <canvas></canvas>
+        <div class="w-time">0:00</div><div class="w-dist">0 m</div>
+        <div class="w-clock-row"><svg class="w-lost" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM3 3l18 18"/></svg><span class="w-clock">15:35</span></div>
+        <div class="w-turn"></div>
+        <div class="w-compass"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16.4 5 20z"/></svg></div>
+        <div class="w-smart"></div>
+        <div class="w-climb"><p></p><svg viewBox="0 0 176 44" preserveAspectRatio="none"><path class="fill"/><path class="edge" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+        <div class="w-sheet w-outlook"><em>Will I make it?</em><strong></strong><div class="strip"><i class="end"></i><i class="now"></i></div><dl><div><dt>Finish</dt><dd class="finish"></dd></div><div><dt>Sunset</dt><dd>19:06</dd></div><div><dt>Dark</dt><dd>19:36</dd></div></dl></div>
+        <div class="w-sheet w-summary"><em>Summary</em><b class="hike">Hike</b><strong data-moving></strong><dl class="figures"><div><dd data-distance></dd><dt>Distance</dt></div><div><dd data-climb></dd><dt>Climb</dt></div><div><dd data-descent></dd><dt>Descent</dt></div><div><dd data-pace></dd><dt>Pace per km</dt></div></dl><svg viewBox="0 0 176 72"><path class="w-track"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="ground"></canvas>
+    <div class="veil"></div>
+    <div class="places" id="places"></div>
+    <div class="me" id="me"></div>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter hero" id="start" data-t="0">
+      <div class="copy">
+        <h1>Celá túra na zápěstí.</h1>
+        <p>WristMap je pořádná turistická mapa pro Apple Watch. Ukáže pěšiny, najde cestu a řekne vám, jestli se vrátíte před setměním, se signálem i bez něj.</p>
+        <p class="go"><a class="button" href="#turns">Obejít Oeschinensee</a><span>Chystáme pro Apple Watch a iPhone</span></p>
+      </div>
+    </article>
+    <article class="chapter" id="turns" data-t="0.045" data-name="Lanovka">
+      <div class="copy"><h2>Ťuknutí před každou odbočkou.</h2><p>Doleva jeden rytmus, doprava jiný, takže ruce můžou zůstat v kapsách. Podíváte se dolů a tam je šipka, vzdálenost a v seznamu název cesty.</p><p class="go"><a class="button" href="#climb">Začít stoupat</a></p></div>
+    </article>
+    <article class="chapter" id="climb" data-t="0.2" data-name="Stoupání">
+      <div class="copy"><h2>Uvidíte, kolik kopce zbývá.</h2><p>Ve stoupání zabere spodek mapy jeho profil: o kolik výš, jak daleko, jak prudce. Trasa má stejné barvy, od červené do kopce po zelenou z kopce.</p><p class="go"><a class="button" href="#signal">Dál na horní stezku</a></p></div>
+    </article>
+    <article class="chapter" id="signal" data-t="0.4" data-name="Horní stezka">
+      <div class="copy"><h2>Signál zmizí. Mapa zůstane.</h2><p>Vyberte oblast na iPhonu a pošlete ji do hodinek. Když v horách zmizí signál, nic se nezmění, protože mapa je tak i tak stejná.</p><p class="go"><a class="button" href="#wrong-turn">Začít sestup</a></p></div>
+    </article>
+    <article class="chapter" id="wrong-turn" data-t="0.59" data-name="Sestup">
+      <div class="copy"><h2>Sejdete z cesty. Hodinky ji najdou.</h2><p>Padesát metrů od trasy hodinky najdou, jak se na ni vrátit po skutečných pěšinách. Uvnitř stažené mapy to zvládnou samy, i když telefon zůstal doma.</p><p class="go"><a class="button" href="#daylight">Dolů k jezeru</a></p></div>
+    </article>
+    <article class="chapter" id="daylight" data-t="0.79" data-name="Jezero" data-sheet="outlook">
+      <div class="copy"><h2>Stihnu to?</h2><p>WristMap se učí vaše tempo, sčítá stoupání, která vás ještě čekají, a porovnává je se západem slunce a baterií. Když to začne být těsné, ťukne vás do zápěstí, dokud je čas se otočit.</p><p class="small">Je to odhad. Terén, počasí a dlouhé zastávky vás můžou zdržet.</p><p class="go"><a class="button" href="#home">Zpátky k lanovce</a></p></div>
+    </article>
+    <article class="chapter last" id="home" data-t="1" data-name="Lanovka" data-sheet="summary">
+      <div class="copy"><h2>Doma před setměním.</h2><p>Než si zujete boty, je túra v aplikaci Zdraví, i s okruhy, stoupáními a tepem. Na iPhonu se nad ní můžete znovu proletět ve 3D nebo ji exportovat do GPX či FIT.</p><p class="go"><a class="button" href="#phone">Aplikace pro iPhone</a></p></div>
+    </article>
+    <div class="after" data-after></div>
+  </div>
+
+  <nav class="ridge" id="ridge" aria-label="Místa na túře"><svg preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="gone"><rect x="0" y="0" width="0" height="100"/></clipPath></defs><path class="hill"/><path class="hill walked" clip-path="url(#gone)"/></svg><ol></ol></nav>
+</section>
+
+<section class="phone" id="phone">
+  <div class="intro"><h2>Naplánujte ji dnes večer na iPhonu.</h2><p>V aplikaci pro iPhone trasy vznikají a túry se do ní vracejí. Pak jedno klepnutí pošle trasu do hodinek, i s mapou kolem ní.</p></div>
+  <ul class="shots">
+    <li><div class="handset"><img src="../images/plan.jpg" width="603" height="1311" loading="lazy" alt="Plánování: trasa kolem Great Ridge na mapě, se vzdáleností, stoupáním, časem a výškovým profilem"></div><h3>Klepněte, kam chcete dojít</h3><p>Trasa tam vede po pěšinách a pro túru, běh nebo kolo vybírá jiné. Když si to rozmyslíte, přetáhněte kteroukoli její část.</p></li>
+    <li><div class="handset"><img src="../images/hills.jpg" width="603" height="1311" loading="lazy" alt="Uložená trasa s místem vybraným prstem na výškovém profilu a vyznačeným na mapě"></div><h3>Přejeďte prstem po kopcích</h3><p>Jeďte prstem po profilu a na mapě uvidíte každé místo, jak je vysoko a jak prudké to začíná být.</p></li>
+    <li><div class="handset"><img src="../images/ground.jpg" width="603" height="1311" loading="lazy" alt="Trasa přes kopce na 3D mapě"></div><h3>Prohlédněte si tvar krajiny</h3><p>Než vyrazíte, nakloňte mapu do 3D nebo proleťte celou trasu od startu do cíle.</p></li>
+  </ul>
+</section>
+
+<section class="yours" id="yours">
+  <div class="intro"><h2>Všechno tam, kde to chcete mít.</h2><p>Velký čas, malinký kompas, navigace stranou. Navrhněte si obrazovku na iPhonu, uložte jich, kolik chcete, a každé aktivitě dejte vlastní. Zkuste to: přetáhněte cokoli na těchhle hodinkách.</p>
+    <div class="tools"><strong>Vyberte něco na hodinkách</strong>
+      <div role="group" aria-label="Velikost"><button data-size="s">Malá</button><button data-size="m">Střední</button><button data-size="l">Velká</button></div>
+      <div role="group" aria-label="Barva" class="inks"><button data-ink="ink" aria-label="Automatická"></button><button data-ink="orange" aria-label="Oranžová"></button><button data-ink="red" aria-label="Červená"></button><button data-ink="purple" aria-label="Fialová"></button><button data-ink="blue" aria-label="Modrá"></button></div>
+    </div>
+  </div>
+  <div class="watch big"><img class="body" src="../images/watch.svg" width="1155" height="1800" alt=""><div class="screen face">
+    <img src="../images/face.webp" width="820" height="1004" alt="" loading="lazy">
+    <span class="w-clock">10:09</span>
+    <button class="piece" data-name="Čas" data-size="m" data-ink="ink" style="left:6.5%;top:7%">1:24:05</button>
+    <button class="piece" data-name="Vzdálenost" data-size="s" data-ink="ink" style="left:6.5%;top:20%">4.31 km</button>
+    <button class="piece" data-name="Tep" data-size="s" data-ink="red" style="left:6.5%;top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5 2.5 5.5 4.7 3.5 7.3 3.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.6 0 4.8 2 4.8 5 0 3.5-2.5 7-9.5 12z" fill="currentColor"/></svg>128</button>
+    <button class="piece pill" data-name="Navigace" data-size="s" data-ink="ink" style="left:54%;top:18%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-4a4 4 0 0 1 4-4h10M14 8l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>180 m</button>
+    <button class="piece" data-name="Výška" data-size="s" data-ink="ink" style="left:47%;top:84%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 9 7l4 6 2.5-3.5L22 19z" fill="currentColor"/></svg>1590 m</button>
+    <button class="piece round" data-name="Kompas" data-size="s" data-ink="red" style="left:6.5%;top:82%" aria-label="Kompas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16.4 5 20z" fill="currentColor"/></svg></button>
+  </div></div>
+</section>
+
+<section class="where" id="where">
+  <div class="intro"><h2>Kde to funguje.</h2><p>Všude, kde jsou pěšiny. Alpy, Peak District nebo kopec za vaším domem: je to jedna mapa celého světa, takže všechno, co tu vidíte, funguje na všech těch místech stejně.</p></div>
+  <ul class="everywhere">
+    <li>Živá mapa v hodinkách i na iPhonu</li>
+    <li>Mapy ke stažení</li>
+    <li>Plánování po pěšinách</li>
+    <li>Pokyny k odbočení</li>
+    <li>Návrat na trasu po špatném odbočení</li>
+    <li>Hledání míst podle názvu</li>
+    <li>Vedení po trase z GPX, TCX nebo FIT</li>
+    <li>Záznam do aplikace Zdraví</li>
+  </ul>
+  <p class="gaps">Pěšiny pocházejí z OpenStreetMap, kterou lidé mapují ručně. Oblíbené turistické oblasti bývají velmi podrobné. V odlehlých můžou být mezery.</p>
+</section>
+
+<section class="soon">
+  <h2>Už skoro můžeme vyrazit.</h2>
+  <p>WristMap ještě vzniká a zkouší se na skutečných túrách. V App Storu zatím není. Potřebuje watchOS 10 a iOS 17 nebo novější.</p>
+  <p><a class="button" href="#start">Projít si to znovu</a></p>
+</section>
+</main>
+
+<footer>
+  <p><a href="support.html">Podpora</a> <a href="privacy.html">Soukromí</a></p>
+  <p>Túra nahoře na této stránce je ukázka, kterou váš prohlížeč kreslí přes letecký snímek ze stejných mapových dat, jaká používá aplikace. Mapy můžou být chybné nebo zastaralé, proto se nespoléhejte jen na jednu tam, kde by chyba mohla být nebezpečná.</p>
+  <p class="credits" lang="en-GB">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. iPhone pictures © <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Heights © <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, containing public sector information licensed under the Open Government Licence v3.0: © Environment Agency and database right, Scottish Government, Welsh Government and Natural Resources Wales. Swiss heights and aerial photo © <a href="https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10">swisstopo</a>. Copernicus GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. <a href="https://esa-worldcover.org/en/data-access">Land cover</a> © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium.</p>
+  <p>Apple Watch a iPhone jsou ochranné známky společnosti Apple Inc. WristMap není se společností Apple nijak spojen.</p>
+  <p>© 2026 WristMap</p>
+</footer>
+<script type="module" src="../languages.js"></script>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

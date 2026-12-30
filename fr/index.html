@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WristMap · Cartes de randonnée pour Apple Watch</title>
+<meta name="description" content="WristMap met une vraie carte de randonnée sur votre Apple Watch. Elle montre les sentiers, trouve le chemin et vous dit si vous serez de retour avant la nuit, avec ou sans réseau.">
+<meta property="og:title" content="WristMap · Cartes de randonnée pour Apple Watch">
+<meta property="og:description" content="Toute la rando, au poignet. Sentiers, guidage, relief et lumière du jour, avec ou sans réseau.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://markdavidburke.github.io/wristmap-site/fr/">
+<meta property="og:image" content="https://markdavidburke.github.io/wristmap-site/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9dbbee">
+<!--alternates--><link rel="canonical" href="https://markdavidburke.github.io/wristmap-site/fr/">
+<link rel="alternate" hreflang="x-default" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="en" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="de" href="https://markdavidburke.github.io/wristmap-site/de/">
+<link rel="alternate" hreflang="fr" href="https://markdavidburke.github.io/wristmap-site/fr/">
+<link rel="alternate" hreflang="es" href="https://markdavidburke.github.io/wristmap-site/es/">
+<link rel="alternate" hreflang="it" href="https://markdavidburke.github.io/wristmap-site/it/">
+<link rel="alternate" hreflang="pt-BR" href="https://markdavidburke.github.io/wristmap-site/pt-br/">
+<link rel="alternate" hreflang="pl" href="https://markdavidburke.github.io/wristmap-site/pl/">
+<link rel="alternate" hreflang="cs" href="https://markdavidburke.github.io/wristmap-site/cs/">
+<link rel="alternate" hreflang="nl" href="https://markdavidburke.github.io/wristmap-site/nl/">
+<link rel="alternate" hreflang="ja" href="https://markdavidburke.github.io/wristmap-site/ja/">
+<link rel="alternate" hreflang="ko" href="https://markdavidburke.github.io/wristmap-site/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://markdavidburke.github.io/wristmap-site/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://markdavidburke.github.io/wristmap-site/zh-hant/"><!--/alternates-->
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/icon.png">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="home">
+<a class="skip" href="#phone">Passer la rando</a>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="100 250 830 480" aria-hidden="true"><path d="M150 675 317 500 408 583 565 345 667 482 731 428 872 630"/><circle cx="565" cy="345" r="79"/><circle class="core" cx="565" cy="345" r="39"/></svg>WristMap</a>
+  <nav aria-label="Principale"><a href="#phone">App iPhone</a><a href="#where">Où ça marche</a><a href="support.html">Assistance</a></nav>
+  <!--languages--><details class="languages"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>Français</span></summary><div><a href="../" lang="en-GB" hreflang="en-GB">English</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href="../fr/" lang="fr" hreflang="fr" aria-current="true">Français</a><a href="../es/" lang="es" hreflang="es">Español</a><a href="../it/" lang="it" hreflang="it">Italiano</a><a href="../pt-br/" lang="pt-BR" hreflang="pt-BR">Português (BR)</a><a href="../pl/" lang="pl" hreflang="pl">Polski</a><a href="../cs/" lang="cs" hreflang="cs">Čeština</a><a href="../nl/" lang="nl" hreflang="nl">Nederlands</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></div></details><!--/languages-->
+</header>
+
+<main>
+<section class="day" id="day" aria-label="Une journée de marche avec WristMap">
+  <div class="wrist" aria-hidden="true">
+    <div class="watch" id="watch">
+      <img class="body" src="../images/watch.svg" width="1155" height="1800" alt="">
+      <div class="screen">
+        <canvas></canvas>
+        <div class="w-time">0:00</div><div class="w-dist">0 m</div>
+        <div class="w-clock-row"><svg class="w-lost" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM3 3l18 18"/></svg><span class="w-clock">15:35</span></div>
+        <div class="w-turn"></div>
+        <div class="w-compass"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16.4 5 20z"/></svg></div>
+        <div class="w-smart"></div>
+        <div class="w-climb"><p></p><svg viewBox="0 0 176 44" preserveAspectRatio="none"><path class="fill"/><path class="edge" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+        <div class="w-sheet w-outlook"><em>Will I make it?</em><strong></strong><div class="strip"><i class="end"></i><i class="now"></i></div><dl><div><dt>Finish</dt><dd class="finish"></dd></div><div><dt>Sunset</dt><dd>19:06</dd></div><div><dt>Dark</dt><dd>19:36</dd></div></dl></div>
+        <div class="w-sheet w-summary"><em>Summary</em><b class="hike">Hike</b><strong data-moving></strong><dl class="figures"><div><dd data-distance></dd><dt>Distance</dt></div><div><dd data-climb></dd><dt>Climb</dt></div><div><dd data-descent></dd><dt>Descent</dt></div><div><dd data-pace></dd><dt>Pace per km</dt></div></dl><svg viewBox="0 0 176 72"><path class="w-track"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="ground"></canvas>
+    <div class="veil"></div>
+    <div class="places" id="places"></div>
+    <div class="me" id="me"></div>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter hero" id="start" data-t="0">
+      <div class="copy">
+        <h1>Toute la rando, au poignet.</h1>
+        <p>WristMap est une vraie carte de randonnée pour Apple Watch. Elle montre les sentiers, trouve le chemin et vous dit si vous serez de retour avant la nuit, avec ou sans réseau.</p>
+        <p class="go"><a class="button" href="#turns">Le tour de l’Oeschinensee</a><span>Bientôt sur Apple Watch et iPhone</span></p>
+      </div>
+    </article>
+    <article class="chapter" id="turns" data-t="0.045" data-name="Télécabine">
+      <div class="copy"><h2>Ça vibre avant chaque virage.</h2><p>Un rythme pour la gauche, un autre pour la droite : vos mains peuvent rester dans vos poches. Baissez les yeux et voilà la flèche, la distance et, dans la liste, le nom de la route.</p><p class="go"><a class="button" href="#climb">Attaquer la montée</a></p></div>
+    </article>
+    <article class="chapter" id="climb" data-t="0.2" data-name="La montée">
+      <div class="copy"><h2>Voyez ce qu’il reste à monter.</h2><p>En montée, le profil occupe le bas de la carte : ce qu’il reste à grimper, la distance, la pente. L’itinéraire prend les mêmes couleurs, du rouge en montée au vert en descente.</p><p class="go"><a class="button" href="#signal">Vers le sentier balcon</a></p></div>
+    </article>
+    <article class="chapter" id="signal" data-t="0.4" data-name="Sentier balcon">
+      <div class="copy"><h2>Plus de réseau. Toujours la carte.</h2><p>Choisissez une zone sur votre iPhone et envoyez-la à votre montre. Là-haut, rien ne change quand le réseau disparaît : c’est la même carte dans les deux cas.</p><p class="go"><a class="button" href="#wrong-turn">Entamer la descente</a></p></div>
+    </article>
+    <article class="chapter" id="wrong-turn" data-t="0.59" data-name="La descente">
+      <div class="copy"><h2>Mauvais chemin ? Elle retrouve le bon.</h2><p>À cinquante mètres de l’itinéraire, votre montre calcule un retour par de vrais sentiers. Avec une carte téléchargée, elle le fait seule, votre téléphone resté à la maison.</p><p class="go"><a class="button" href="#daylight">Descendre au lac</a></p></div>
+    </article>
+    <article class="chapter" id="daylight" data-t="0.79" data-name="Le lac" data-sheet="outlook">
+      <div class="copy"><h2>J’arriverai à temps ?</h2><p>Elle apprend votre rythme, compte les montées restantes et compare avec le coucher du soleil et votre batterie. Si ça devient juste, elle vibre au poignet tant qu’il est encore temps de faire demi-tour.</p><p class="small">C’est une estimation. Le terrain, la météo et les longues pauses peuvent vous ralentir.</p><p class="go"><a class="button" href="#home">Retour à la télécabine</a></p></div>
+    </article>
+    <article class="chapter last" id="home" data-t="1" data-name="Télécabine" data-sheet="summary">
+      <div class="copy"><h2>De retour avant la nuit.</h2><p>Votre rando est dans Santé avant que vous ayez ôté vos chaussures, avec tours, montées et fréquence cardiaque. Sur iPhone, vous pouvez la survoler en 3D ou l’exporter en GPX ou FIT.</p><p class="go"><a class="button" href="#phone">Voir l’app iPhone</a></p></div>
+    </article>
+    <div class="after" data-after></div>
+  </div>
+
+  <nav class="ridge" id="ridge" aria-label="Les lieux de la rando"><svg preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="gone"><rect x="0" y="0" width="0" height="100"/></clipPath></defs><path class="hill"/><path class="hill walked" clip-path="url(#gone)"/></svg><ol></ol></nav>
+</section>
+
+<section class="phone" id="phone">
+  <div class="intro"><h2>Préparez-la ce soir sur votre iPhone.</h2><p>C’est dans l’app iPhone que naissent les itinéraires et que reviennent les randos. Ensuite, il suffit d’un toucher pour envoyer l’itinéraire à votre montre, avec la carte qui l’entoure.</p></div>
+  <ul class="shots">
+    <li><div class="handset"><img src="../images/plan.jpg" width="603" height="1311" loading="lazy" alt="Le planificateur : un itinéraire autour de Great Ridge sur une carte, avec sa distance, son dénivelé, sa durée et son profil altimétrique"></div><h3>Touchez là où vous voulez aller</h3><p>L’itinéraire suit les sentiers entre les deux, et en choisit d’autres selon que vous marchez, courez ou pédalez. Vous changez d’avis ? Faites-en glisser n’importe quelle partie.</p></li>
+    <li><div class="handset"><img src="../images/hills.jpg" width="603" height="1311" loading="lazy" alt="Un itinéraire enregistré, avec un point choisi du doigt sur le profil altimétrique et repéré sur la carte"></div><h3>Parcourez le relief du doigt</h3><p>Passez le doigt sur le profil pour voir chaque endroit sur la carte, son altitude et la raideur de la pente.</p></li>
+    <li><div class="handset"><img src="../images/ground.jpg" width="603" height="1311" loading="lazy" alt="L’itinéraire à travers le relief sur une carte en 3D"></div><h3>Voyez la forme du terrain</h3><p>Inclinez la carte en 3D avant de partir, ou survolez tout l’itinéraire du départ à l’arrivée.</p></li>
+  </ul>
+</section>
+
+<section class="yours" id="yours">
+  <div class="intro"><h2>Placez les choses où vous voulez.</h2><p>L’heure en grand, une boussole minuscule, le guidage à l’écart. Composez l’écran sur votre iPhone, enregistrez-en autant que vous voulez et donnez à chaque activité le sien. Essayez : faites glisser n’importe quel élément de cette montre.</p>
+    <div class="tools"><strong>Choisissez un élément sur la montre</strong>
+      <div role="group" aria-label="Taille"><button data-size="s">Petite</button><button data-size="m">Moyenne</button><button data-size="l">Grande</button></div>
+      <div role="group" aria-label="Couleur" class="inks"><button data-ink="ink" aria-label="Automatique"></button><button data-ink="orange" aria-label="Orange"></button><button data-ink="red" aria-label="Rouge"></button><button data-ink="purple" aria-label="Violet"></button><button data-ink="blue" aria-label="Bleu"></button></div>
+    </div>
+  </div>
+  <div class="watch big"><img class="body" src="../images/watch.svg" width="1155" height="1800" alt=""><div class="screen face">
+    <img src="../images/face.webp" width="820" height="1004" alt="" loading="lazy">
+    <span class="w-clock">10:09</span>
+    <button class="piece" data-name="Heure" data-size="m" data-ink="ink" style="left:6.5%;top:7%">1:24:05</button>
+    <button class="piece" data-name="Distance" data-size="s" data-ink="ink" style="left:6.5%;top:20%">4.31 km</button>
+    <button class="piece" data-name="Fréquence cardiaque" data-size="s" data-ink="red" style="left:6.5%;top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5 2.5 5.5 4.7 3.5 7.3 3.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.6 0 4.8 2 4.8 5 0 3.5-2.5 7-9.5 12z" fill="currentColor"/></svg>128</button>
+    <button class="piece pill" data-name="Guidage" data-size="s" data-ink="ink" style="left:54%;top:18%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-4a4 4 0 0 1 4-4h10M14 8l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>180 m</button>
+    <button class="piece" data-name="Altitude" data-size="s" data-ink="ink" style="left:47%;top:84%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 9 7l4 6 2.5-3.5L22 19z" fill="currentColor"/></svg>1590 m</button>
+    <button class="piece round" data-name="Boussole" data-size="s" data-ink="red" style="left:6.5%;top:82%" aria-label="Boussole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16.4 5 20z" fill="currentColor"/></svg></button>
+  </div></div>
+</section>
+
+<section class="where" id="where">
+  <div class="intro"><h2>Où ça marche.</h2><p>Partout où il y a des sentiers. Les Alpes, le Peak District ou la colline derrière chez vous : c’est une seule carte du monde entier, donc tout ce qui est décrit ici y fonctionne de la même façon.</p></div>
+  <ul class="everywhere">
+    <li>Carte en direct sur la montre et l’iPhone</li>
+    <li>Cartes à télécharger</li>
+    <li>Tracé d’itinéraires le long des sentiers</li>
+    <li>Guidage virage par virage</li>
+    <li>Retour sur l’itinéraire après une erreur de chemin</li>
+    <li>Recherche de lieux par nom</li>
+    <li>Suivi d’un itinéraire GPX, TCX ou FIT</li>
+    <li>Enregistrement dans l’app Santé</li>
+  </ul>
+  <p class="gaps">Les sentiers viennent d’OpenStreetMap, que des gens cartographient à la main. Les zones de randonnée fréquentées sont en général très complètes. Les plus reculées peuvent avoir des lacunes.</p>
+</section>
+
+<section class="soon">
+  <h2>Bientôt le départ.</h2>
+  <p>WristMap est encore en cours de création et d’essai sur de vraies randos. Elle n’est pas encore sur l’App Store. Il lui faut watchOS 10 et iOS 17, ou une version ultérieure.</p>
+  <p><a class="button" href="#start">Refaire la rando</a></p>
+</section>
+</main>
+
+<footer>
+  <p><a href="support.html">Assistance</a> <a href="privacy.html">Confidentialité</a></p>
+  <p>La rando en haut de cette page est un exemple, dessiné dans votre navigateur sur une photo aérienne, à partir des mêmes données cartographiques que celles de l’app. Une carte peut être fausse ou périmée : ne vous fiez pas à une seule là où une erreur pourrait être dangereuse.</p>
+  <p class="credits" lang="en-GB">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. iPhone pictures © <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Heights © <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, containing public sector information licensed under the Open Government Licence v3.0: © Environment Agency and database right, Scottish Government, Welsh Government and Natural Resources Wales. Swiss heights and aerial photo © <a href="https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10">swisstopo</a>. Copernicus GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. <a href="https://esa-worldcover.org/en/data-access">Land cover</a> © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium.</p>
+  <p>Apple Watch et iPhone sont des marques d’Apple Inc. WristMap n’est pas liée à Apple.</p>
+  <p>© 2026 WristMap</p>
+</footer>
+<script type="module" src="../languages.js"></script>
+<script type="module" src="../app.js"></script>
+</body>
+</html>
