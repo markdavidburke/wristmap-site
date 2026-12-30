@@ -23,6 +23,8 @@ const TALL_VIEWS = WIDE_VIEWS.map((v, i) => ({ ...v, ...{ 1: { azimuth: 96, dist
 const PLACES = [['Blüemlisalphorn', 3663, 7.77251, 46.4889], ['Doldenhorn', 3638, 7.73496, 46.46856], ['Fründenhorn', 3368, 7.75746, 46.47669], ['Dündenhorn', 2862, 7.72953, 46.52013], ['Ober Bergli', 0, 7.73494, 46.50877], ['Oeschinensee', 0, 7.7255, 46.4984], [$('#turns').dataset.name, 0, 7.69725, 46.50214]];
 // The wrong turn goes left, where the real path bends right.
 const WRONG = -128;
+// On a small phone the button can take the middle of the screen, so you walk to the right of it.
+const SIDE = 0.62;
 
 const [data, raw] = await Promise.all([fetch(file('data/walk.json')).then(r => r.json()), fetch(file('data/ground.bin')).then(r => r.arrayBuffer())]);
 const walk = new Walk(data), day = $('#day'), chapters = [...document.querySelectorAll('.chapter')], stops = [...chapters.map(c => +c.dataset.t), 1];
@@ -53,8 +55,18 @@ const links = [...document.querySelectorAll('#ridge a')], bar = $('#gone rect'),
   return { el, at: ground.world(lon, lat, 22) };
 }) : [];
 
+// Whether the button reaches down to where you'd be walking, about halfway down a phone's screen.
+let isTight = false;
+/** Puts every chapter's button at the same place on the screen, as low as the longest words need, with the words just above it. */
+function lineUp() {
+  const all = chapters.map(c => { const copy = c.querySelector('.copy'), b = copy.querySelector('.button'); copy.style.top = ''; return { copy, top: parseFloat(getComputedStyle(copy).top), end: b.offsetTop + b.offsetHeight }; });
+  const low = Math.max(...all.map(a => a.top + a.end));
+  for (const a of all) a.copy.style.top = `${low - a.end}px`;
+  isTight = low > innerHeight * 0.468 - 28;
+}
+
 let tops = [];
-const measure = () => { tops = [...chapters, document.querySelector('.after')].map(c => c.getBoundingClientRect().top + scrollY - (c.classList.contains('hero') ? 0 : innerHeight * 0.12)); wanted = true; };
+const measure = () => { lineUp(); tops = [...chapters, document.querySelector('.after')].map(c => c.getBoundingClientRect().top + scrollY - (c.classList.contains('hero') ? 0 : innerHeight * 0.12)); wanted = true; };
 addEventListener('resize', measure); measure(); document.fonts?.ready.then(measure);
 addEventListener('scroll', () => { wanted = true; }, { passive: true });
 still.addEventListener('change', () => { wanted = true; });
@@ -98,7 +110,7 @@ function draw() {
   if (!ground) return;
 
   const view = {}; for (const k of ['azimuth', 'distance', 'pitch', 'whole']) view[k] = mix(va[k], vb[k], vf);
-  view.shift = isTall ? [0, mix(-0.34, 0.02, clamp(s))] : va.shift.map((v, i) => mix(v, vb.shift[i], vf));
+  view.shift = isTall ? [isTight ? mix(0, SIDE - 0.12 * near, clamp(s)) : 0, mix(-0.34, 0.02, clamp(s))] : va.shift.map((v, i) => mix(v, vb.shift[i], vf));
   if (isTall) { view.distance *= 1.25; view.pitch += 5; }
   else if (innerHeight < 720) view.shift[1] -= 0.09;
   // Follows a smoothed version of the walk, so that the camera doesn't jump about with the path.
