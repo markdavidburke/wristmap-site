@@ -176,7 +176,7 @@ summary{cursor:pointer;padding:18px 0;font-weight:600;color:#fff;font-size:1.08e
   .places span{font-size:12px}.places span:after{height:16px}
   .shots{grid-template-columns:1fr;max-width:340px;margin-inline:auto;gap:64px}.shots li:nth-child(n){margin-top:0}
   .yours{grid-template-columns:1fr}.watch.big{width:min(74vw,320px)}
-  .low-sun #daylight .small{color:#f6f3ff;opacity:1}
+  .copy .small{color:var(--ink);opacity:1;background:#ffdfc2e0;border-radius:12px;padding:6px 11px;width:fit-content}
   td{width:25%}th,td{padding-right:10px}
 }
 @media(min-width:821px) and (max-height:720px){.hero .copy{top:88px}}
