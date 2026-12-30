@@ -1,11 +1,11 @@
 // A small version of the app's watch screen designer: drag things about, tap one to change its size and colour.
 export function designer(root) {
   const face = root.querySelector('.face'), list = [...face.querySelectorAll('.piece')], sizes = ['s', 'm', 'l'], bar = root.querySelector('.tools'), name = bar.querySelector('strong');
-  let chosen = null;
+  let chosen = null; const hint = name.textContent;
   const box = () => face.getBoundingClientRect();
   const show = piece => {
     chosen = piece; list.forEach(p => p.classList.toggle('chosen', p === piece));
-    bar.classList.toggle('on', !!piece); name.textContent = piece ? piece.dataset.name : 'Pick something on the watch';
+    bar.classList.toggle('on', !!piece); name.textContent = piece ? piece.dataset.name : hint;
     bar.querySelectorAll('button').forEach(b => { b.disabled = !piece; b.setAttribute('aria-pressed', !!piece && (b.dataset.size ? piece.dataset.size === b.dataset.size : piece.dataset.ink === b.dataset.ink)); });
   };
   /** Kept on the screen, and clear of the clock in the corner. */

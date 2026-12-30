@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WristMap · Apple Watch 健行地圖</title>
+<meta name="description" content="WristMap 讓你的 Apple Watch 有一張像樣的健行地圖。步道在哪、路怎麼走、天黑前回不回得來，它都會告訴你，有沒有訊號都行。">
+<meta property="og:title" content="WristMap · Apple Watch 健行地圖">
+<meta property="og:description" content="整趟健行，都在手腕上。步道、方向、爬升和天光，有沒有訊號都行。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://markdavidburke.github.io/wristmap-site/zh-hant/">
+<meta property="og:image" content="https://markdavidburke.github.io/wristmap-site/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9dbbee">
+<!--alternates--><link rel="canonical" href="https://markdavidburke.github.io/wristmap-site/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="en" href="https://markdavidburke.github.io/wristmap-site/">
+<link rel="alternate" hreflang="de" href="https://markdavidburke.github.io/wristmap-site/de/">
+<link rel="alternate" hreflang="fr" href="https://markdavidburke.github.io/wristmap-site/fr/">
+<link rel="alternate" hreflang="es" href="https://markdavidburke.github.io/wristmap-site/es/">
+<link rel="alternate" hreflang="it" href="https://markdavidburke.github.io/wristmap-site/it/">
+<link rel="alternate" hreflang="pt-BR" href="https://markdavidburke.github.io/wristmap-site/pt-br/">
+<link rel="alternate" hreflang="pl" href="https://markdavidburke.github.io/wristmap-site/pl/">
+<link rel="alternate" hreflang="cs" href="https://markdavidburke.github.io/wristmap-site/cs/">
+<link rel="alternate" hreflang="nl" href="https://markdavidburke.github.io/wristmap-site/nl/">
+<link rel="alternate" hreflang="ja" href="https://markdavidburke.github.io/wristmap-site/ja/">
+<link rel="alternate" hreflang="ko" href="https://markdavidburke.github.io/wristmap-site/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://markdavidburke.github.io/wristmap-site/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://markdavidburke.github.io/wristmap-site/zh-hant/"><!--/alternates-->
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/icon.png">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="home">
+<a class="skip" href="#phone">跳過這段健行</a>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="100 250 830 480" aria-hidden="true"><path d="M150 675 317 500 408 583 565 345 667 482 731 428 872 630"/><circle cx="565" cy="345" r="79"/><circle class="core" cx="565" cy="345" r="39"/></svg>WristMap</a>
+  <nav aria-label="主導覽"><a href="#phone">iPhone App</a><a href="#where">哪裡能用</a><a href="support.html">支援</a></nav>
+  <!--languages--><details class="languages"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>繁體中文</span></summary><div><a href="../" lang="en-GB" hreflang="en-GB">English</a><a href="../de/" lang="de" hreflang="de">Deutsch</a><a href="../fr/" lang="fr" hreflang="fr">Français</a><a href="../es/" lang="es" hreflang="es">Español</a><a href="../it/" lang="it" hreflang="it">Italiano</a><a href="../pt-br/" lang="pt-BR" hreflang="pt-BR">Português (BR)</a><a href="../pl/" lang="pl" hreflang="pl">Polski</a><a href="../cs/" lang="cs" hreflang="cs">Čeština</a><a href="../nl/" lang="nl" hreflang="nl">Nederlands</a><a href="../ja/" lang="ja" hreflang="ja">日本語</a><a href="../ko/" lang="ko" hreflang="ko">한국어</a><a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant" aria-current="true">繁體中文</a></div></details><!--/languages-->
+</header>
+
+<main>
+<section class="day" id="day" aria-label="帶著 WristMap 走一天">
+  <div class="wrist" aria-hidden="true">
+    <div class="watch" id="watch">
+      <img class="body" src="../images/watch.svg" width="1155" height="1800" alt="">
+      <div class="screen">
+        <canvas></canvas>
+        <div class="w-time">0:00</div><div class="w-dist">0 m</div>
+        <div class="w-clock-row"><svg class="w-lost" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM3 3l18 18"/></svg><span class="w-clock">15:35</span></div>
+        <div class="w-turn"></div>
+        <div class="w-compass"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16.4 5 20z"/></svg></div>
+        <div class="w-smart"></div>
+        <div class="w-climb"><p></p><svg viewBox="0 0 176 44" preserveAspectRatio="none"><path class="fill"/><path class="edge" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+        <div class="w-sheet w-outlook"><em>Will I make it?</em><strong></strong><div class="strip"><i class="end"></i><i class="now"></i></div><dl><div><dt>Finish</dt><dd class="finish"></dd></div><div><dt>Sunset</dt><dd>19:06</dd></div><div><dt>Dark</dt><dd>19:36</dd></div></dl></div>
+        <div class="w-sheet w-summary"><em>Summary</em><b class="hike">Hike</b><strong data-moving></strong><dl class="figures"><div><dd data-distance></dd><dt>Distance</dt></div><div><dd data-climb></dd><dt>Climb</dt></div><div><dd data-descent></dd><dt>Descent</dt></div><div><dd data-pace></dd><dt>Pace per km</dt></div></dl><svg viewBox="0 0 176 72"><path class="w-track"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="ground"></canvas>
+    <div class="veil"></div>
+    <div class="places" id="places"></div>
+    <div class="me" id="me"></div>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter hero" id="start" data-t="0">
+      <div class="copy">
+        <h1>整趟健行，都在手腕上。</h1>
+        <p>WristMap 是一張像樣的健行地圖，就在 Apple Watch 上。步道在哪、路怎麼走、天黑前回不回得來，它都會告訴你，有沒有訊號都行。</p>
+        <p class="go"><a class="button" href="#turns">繞 Oeschinensee 走一圈</a><span>即將在 Apple Watch 和 iPhone 推出</span></p>
+      </div>
+    </article>
+    <article class="chapter" id="turns" data-t="0.045" data-name="纜車">
+      <div class="copy"><h2>轉彎之前，先拍你一下。</h2><p>左轉一種震動，右轉另一種，手可以一直插在口袋裡。低頭一看，箭頭和距離都在，清單裡還有路名。</p><p class="go"><a class="button" href="#climb">開始爬坡</a></p></div>
+    </article>
+    <article class="chapter" id="climb" data-t="0.2" data-name="爬坡">
+      <div class="copy"><h2>還要爬多少，看得到。</h2><p>爬坡時，地圖下方會換成這段坡的形狀：還要爬多高、走多遠、有多陡。路線也會跟著上色，從上坡的紅到下坡的綠。</p><p class="go"><a class="button" href="#signal">走上高處步道</a></p></div>
+    </article>
+    <article class="chapter" id="signal" data-t="0.4" data-name="高處步道">
+      <div class="copy"><h2>訊號沒了，地圖還在。</h2><p>在 iPhone 上選一個區域，傳到手錶。到了山上，訊號斷了也不會有任何改變，因為有沒有訊號，看的都是同一張地圖。</p><p class="go"><a class="button" href="#wrong-turn">開始下山</a></p></div>
+    </article>
+    <article class="chapter" id="wrong-turn" data-t="0.59" data-name="下山">
+      <div class="copy"><h2>走錯了，它帶你走回來。</h2><p>偏離路線 50 公尺，手錶就會沿著真正有的路，找出回到路線的走法。只要在已下載的地圖範圍內，它自己就能算，手機放在家裡也沒關係。</p><p class="go"><a class="button" href="#daylight">往湖邊走</a></p></div>
+    </article>
+    <article class="chapter" id="daylight" data-t="0.79" data-name="湖邊" data-sheet="outlook">
+      <div class="copy"><h2>來得及嗎？</h2><p>它會摸清你的腳程，算進後面還有的爬升，再對照日落時間和手錶電量。時間變緊的時候，它會趁你還來得及折返，輕拍你的手腕。</p><p class="small">這只是估算。路況、天氣和長時間休息，都可能拖慢你的速度。</p><p class="go"><a class="button" href="#home">回到纜車站</a></p></div>
+    </article>
+    <article class="chapter last" id="home" data-t="1" data-name="纜車" data-sheet="summary">
+      <div class="copy"><h2>天黑前到家。</h2><p>登山鞋還沒脫，這趟健行就已經在「健康」App 裡了，分段、爬升和心率都有。在 iPhone 上，你可以用 3D 視角沿路再飛一次，也可以匯出成 GPX 或 FIT。</p><p class="go"><a class="button" href="#phone">看看 iPhone App</a></p></div>
+    </article>
+    <div class="after" data-after></div>
+  </div>
+
+  <nav class="ridge" id="ridge" aria-label="沿途地點"><svg preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="gone"><rect x="0" y="0" width="0" height="100"/></clipPath></defs><path class="hill"/><path class="hill walked" clip-path="url(#gone)"/></svg><ol></ol></nav>
+</section>
+
+<section class="phone" id="phone">
+  <div class="intro"><h2>今晚先在 iPhone 上排好。</h2><p>路線在 iPhone App 裡規劃，走完的健行也會回到這裡。排好之後點一下，路線就會連同周圍的地圖一起傳到手錶。</p></div>
+  <ul class="shots">
+    <li><div class="handset"><img src="../images/plan.jpg" width="603" height="1311" loading="lazy" alt="路線規劃畫面：地圖上有一條繞行 Great Ridge 的路線，並顯示距離、爬升、時間和高度圖"></div><h3>想去哪裡，就點哪裡</h3><p>中間的路線會沿著步道走，健行、跑步、騎車各有各的走法。改變主意的話，拖一下任何一段就好。</p></li>
+    <li><div class="handset"><img src="../images/hills.jpg" width="603" height="1311" loading="lazy" alt="一條已儲存的路線，手指在高度圖上選了一個點，地圖上也標出同一個位置"></div><h3>沿著山坡滑一滑</h3><p>手指沿著高度圖滑過去，就能看到每個點在地圖上的位置、海拔多高、坡度多陡。</p></li>
+    <li><div class="handset"><img src="../images/ground.jpg" width="603" height="1311" loading="lazy" alt="3D 地圖上越過山丘的路線"></div><h3>看懂地形起伏</h3><p>出發前把地圖傾斜成 3D，或是從起點到終點，把整條路線飛一遍。</p></li>
+  </ul>
+</section>
+
+<section class="yours" id="yours">
+  <div class="intro"><h2>想放哪裡，就放哪裡。</h2><p>時間放大、指南針縮小、轉彎提示移到旁邊。在 iPhone 上設計手錶畫面，想存幾個就存幾個，每種活動都能有自己的一套。試試看：這支手錶上的東西，隨你拖。</p>
+    <div class="tools"><strong>在手錶上選一個項目</strong>
+      <div role="group" aria-label="大小"><button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></div>
+      <div role="group" aria-label="顏色" class="inks"><button data-ink="ink" aria-label="自動"></button><button data-ink="orange" aria-label="橘色"></button><button data-ink="red" aria-label="紅色"></button><button data-ink="purple" aria-label="紫色"></button><button data-ink="blue" aria-label="藍色"></button></div>
+    </div>
+  </div>
+  <div class="watch big"><img class="body" src="../images/watch.svg" width="1155" height="1800" alt=""><div class="screen face">
+    <img src="../images/face.webp" width="820" height="1004" alt="" loading="lazy">
+    <span class="w-clock">10:09</span>
+    <button class="piece" data-name="時間" data-size="m" data-ink="ink" style="left:6.5%;top:7%">1:24:05</button>
+    <button class="piece" data-name="距離" data-size="s" data-ink="ink" style="left:6.5%;top:20%">4.31 km</button>
+    <button class="piece" data-name="心率" data-size="s" data-ink="red" style="left:6.5%;top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5 2.5 5.5 4.7 3.5 7.3 3.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.6 0 4.8 2 4.8 5 0 3.5-2.5 7-9.5 12z" fill="currentColor"/></svg>128</button>
+    <button class="piece pill" data-name="轉彎提示" data-size="s" data-ink="ink" style="left:54%;top:18%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-4a4 4 0 0 1 4-4h10M14 8l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>180 m</button>
+    <button class="piece" data-name="海拔" data-size="s" data-ink="ink" style="left:47%;top:84%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 9 7l4 6 2.5-3.5L22 19z" fill="currentColor"/></svg>1590 m</button>
+    <button class="piece round" data-name="指南針" data-size="s" data-ink="red" style="left:6.5%;top:82%" aria-label="指南針"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16.4 5 20z" fill="currentColor"/></svg></button>
+  </div></div>
+</section>
+
+<section class="where" id="where">
+  <div class="intro"><h2>哪裡能用。</h2><p>有路的地方就能用。阿爾卑斯山、英國峰區，還是你家後山，都在同一張世界地圖上，所以這裡的每項功能，到哪裡都一樣能用。</p></div>
+  <ul class="everywhere">
+    <li>手錶和 iPhone 上的即時地圖</li>
+    <li>可下載的地圖</li>
+    <li>沿著步道規劃路線</li>
+    <li>轉彎提示</li>
+    <li>走錯後帶你回到路線</li>
+    <li>用名稱搜尋地點</li>
+    <li>跟著 GPX、TCX 或 FIT 路線走</li>
+    <li>記錄到「健康」App</li>
+  </ul>
+  <p class="gaps">步道資料來自 OpenStreetMap，由大家親手繪製。熱門的健行地區通常很完整，偏遠的地方可能會有缺漏。</p>
+</section>
+
+<section class="soon">
+  <h2>就快出發了。</h2>
+  <p>WristMap 還在開發，也正在實際的健行中測試，目前還沒在 App Store 上架。需要 watchOS 10 和 iOS 17，或以上版本。</p>
+  <p><a class="button" href="#start">再走一次</a></p>
+</section>
+</main>
+
+<footer>
+  <p><a href="support.html">支援</a> <a href="privacy.html">隱私權</a></p>
+  <p>本頁開頭的健行是一段範例，由你的瀏覽器用 App 所用的同一份地圖資料繪製，疊在空拍照片上。地圖可能有錯，也可能過時，在出錯就會有危險的地方，請不要只靠地圖。</p>
+  <p class="credits" lang="en-GB">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. iPhone pictures © <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Heights © <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, containing public sector information licensed under the Open Government Licence v3.0: © Environment Agency and database right, Scottish Government, Welsh Government and Natural Resources Wales. Swiss heights and aerial photo © <a href="https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10">swisstopo</a>. Copernicus GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. <a href="https://esa-worldcover.org/en/data-access">Land cover</a> © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium.</p>
+  <p>Apple Watch 和 iPhone 是 Apple Inc. 的商標。WristMap 與 Apple 沒有關係。</p>
+  <p>© 2026 WristMap</p>
+</footer>
+<script type="module" src="../languages.js"></script>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

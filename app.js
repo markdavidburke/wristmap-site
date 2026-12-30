@@ -3,7 +3,8 @@ import { Terrain } from './terrain.js';
 import { Watch } from './watch.js';
 import { designer } from './designer.js';
 
-const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
+// Files sit beside this script, whichever language's folder the page is in.
+const file = path => new URL(path, import.meta.url).href, $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
 designer($('.yours'));
 
 // Where the camera is at each chapter: which way it looks, how far off and how steeply, and how much of the whole walk it keeps in view.
@@ -19,11 +20,11 @@ const WIDE_VIEWS = [
 ];
 // On a phone, the words are above the walk instead of beside it, so two chapters need another angle.
 const TALL_VIEWS = WIDE_VIEWS.map((v, i) => ({ ...v, ...{ 1: { azimuth: 96, distance: 2.4, pitch: 11 }, 4: { azimuth: 60, distance: 1.9, pitch: 26 } }[i] }));
-const PLACES = [['Blüemlisalphorn', '3,663 m', 7.77251, 46.4889], ['Doldenhorn', '3,638 m', 7.73496, 46.46856], ['Fründenhorn', '3,368 m', 7.75746, 46.47669], ['Dündenhorn', '2,862 m', 7.72953, 46.52013], ['Ober Bergli', '', 7.73494, 46.50877], ['Oeschinensee', '', 7.7255, 46.4984], ['Cable car', '', 7.69725, 46.50214]];
+const PLACES = [['Blüemlisalphorn', 3663, 7.77251, 46.4889], ['Doldenhorn', 3638, 7.73496, 46.46856], ['Fründenhorn', 3368, 7.75746, 46.47669], ['Dündenhorn', 2862, 7.72953, 46.52013], ['Ober Bergli', 0, 7.73494, 46.50877], ['Oeschinensee', 0, 7.7255, 46.4984], [$('#turns').dataset.name, 0, 7.69725, 46.50214]];
 // The wrong turn goes left, where the real path bends right.
 const WRONG = -128;
 
-const [data, raw] = await Promise.all([fetch('data/walk.json').then(r => r.json()), fetch('data/ground.bin').then(r => r.arrayBuffer())]);
+const [data, raw] = await Promise.all([fetch(file('data/walk.json')).then(r => r.json()), fetch(file('data/ground.bin')).then(r => r.arrayBuffer())]);
 const walk = new Walk(data), day = $('#day'), chapters = [...document.querySelectorAll('.chapter')], stops = [...chapters.map(c => +c.dataset.t), 1];
 let ground = null, wanted = true;
 const watch = new Watch($('#watch'), walk, () => { wanted = true; });
@@ -31,7 +32,7 @@ try { ground = new Terrain($('#ground'), walk, new Uint16Array(raw)); } catch (e
 
 // The page works without the photo, so it comes last, and not at all for anyone saving data.
 if (ground && !navigator.connection?.saveData) {
-  const photo = new Image(); photo.src = ground.isSmall ? 'images/land-small.webp' : 'images/land.webp';
+  const photo = new Image(); photo.src = file(ground.isSmall ? 'images/land-small.webp' : 'images/land.webp');
   photo.decode().then(() => { ground.drape(photo); document.body.classList.add('real'); wanted = true; }, () => {});
 }
 
@@ -48,7 +49,7 @@ put('moving', elapsed(moving)); put('distance', distance(walk.metres)); put('cli
   $('#ridge ol').innerHTML = chapters.slice(1).map(c => `<li style="left:${c.dataset.t * 100}%"><a href="#${c.id}">${c.dataset.name}</a></li>`).join('');
 }
 const links = [...document.querySelectorAll('#ridge a')], bar = $('#gone rect'), labels = ground ? PLACES.map(([name, height, lon, lat]) => {
-  const el = document.createElement('span'); el.innerHTML = name + (height && `<i>${height}</i>`); el.classList.toggle('peak', !!height); $('#places').append(el);
+  const el = document.createElement('span'); el.innerHTML = name + (height ? `<i>${height.toLocaleString(document.documentElement.lang)} m</i>` : ''); el.classList.toggle('peak', !!height); $('#places').append(el);
   return { el, at: ground.world(lon, lat, 22) };
 }) : [];
 
