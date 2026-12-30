@@ -1,7 +1,7 @@
-// The ground around the walk, drawn with WebGL: real heights, contours every 10 metres and a low winter sun with real shadows.
+// The ground around the walk, drawn with WebGL: real heights, contours every 20 metres, the lake, snow on the tops and an autumn sun with real shadows.
 import { clamp, mix, hillColour } from './walk.js';
 
-const LIFT = 1.55; // Hills look flatter from above than they feel.
+const LIFT = 1.12; // Mountains need little help to look tall.
 
 const GROUND_V = `#version 300 es
 in vec3 p; in vec2 n; uniform mat4 m; out vec3 w; out vec3 nn; out float h;
@@ -10,7 +10,7 @@ const GROUND_F = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec3 w; in vec3 nn; in float h; out vec4 o;
 uniform sampler2D heights; uniform vec2 span; uniform vec3 sun; uniform vec3 light; uniform vec3 shade; uniform vec3 low; uniform vec3 high; uniform vec3 line;
-uniform vec3 eye; uniform vec3 haze; uniform vec3 glow; uniform vec3 zenith; uniform float lift; uniform int steps; uniform float night;
+uniform vec3 eye; uniform vec3 haze; uniform vec3 glow; uniform vec3 zenith; uniform float lift; uniform int steps; uniform float night; uniform sampler2D water; uniform vec4 words;
 vec3 sky(vec3 d){ float up=clamp(d.y*2.2,0.,1.); vec3 c=mix(haze,zenith,pow(up,.7)); float s=max(dot(d,normalize(sun)),0.); return mix(c,glow,min(1.,pow(s,8.)*.42+pow(s,90.)*.4)*(1.-night)); }
 float rule(float v){ float w2=fwidth(v); float f=abs(fract(v-.5)-.5)/max(w2,1e-5); return (1.-clamp(f-.25,0.,1.))*(1.-smoothstep(.25,.6,w2)); }
 void main(){
@@ -22,14 +22,22 @@ void main(){
     for(int i=0;i<steps;i++){ vec3 a=q+sun*d; vec2 uv=a.xz/span+.5; if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)break;
       float gap=a.y-texture(heights,uv).r*lift/1000.; seen=min(seen,clamp(gap*18./sqrt(d)+.55,0.,1.)); if(seen<=0.)break; d*=steps>20?1.14:1.27; d+=.012; }
   }
-  vec3 base=mix(low,high,smoothstep(170.,500.,m));
+  vec3 base=mix(low,high,smoothstep(1100.,2300.,m));
   vec3 c=base*(shade*(.80+.24*n.y)+light*(1.-exp(-lit*1.9))*seen*.62);
+  float snow=smoothstep(2650.,3150.,m+(n.y-.7)*700.)*smoothstep(.42,.68,n.y);
+  c=mix(c,shade*(.95+.2*n.y)+light*(1.-exp(-lit*2.2))*seen*.62,snow);
   float far=length(w-eye);
-  float thin=rule(m/10.)*.34*(1.-smoothstep(3.,6.5,far)), bold=rule(m/50.)*.62*(1.-smoothstep(5.,9.,far));
-  c=mix(c,line,max(thin,bold));
+  float thin=rule(m/20.)*.3*(1.-smoothstep(2.5,5.5,far)), bold=rule(m/100.)*.55*(1.-smoothstep(5.,9.,far));
+  // Hazier and with fainter lines behind the words, so that they're easy to read.
+  vec2 at=gl_FragCoord.xy*words.xy; float behind=words.z>.5?smoothstep(.5,.62,at.y):1.-smoothstep(.36,.6,at.x); behind*=words.w;
+  c=mix(c,line,max(thin,bold)*(1.-snow*.55)*(1.-behind*.8));
   vec3 dir=normalize(w-eye);
-  float edge=smoothstep(2.9,4.25,length(w.xz*vec2(.86,1.)));
-  float air=1.-exp(-pow(far*.085,1.8));
+  float wet=smoothstep(.4,.6,texture(water,w.xz/span+.5).r)*(1.-smoothstep(1576.5,1580.,m));
+  if(wet>0.){ vec3 up=vec3(0.,1.,0.), r=reflect(dir,up); float glance=pow(1.-max(dot(-dir,up),0.),3.);
+    vec3 deep=mix(vec3(.10,.50,.66),vec3(.07,.10,.30),night)*(.45+.55*shade+light*seen*.25); c=mix(c,mix(deep,sky(r),.12+.55*glance),wet); }
+  float edge=smoothstep(4.5,5.95,length(w.xz*vec2(.9,1.)));
+  float air=1.-exp(-pow(far*.062,1.8));
+  c=mix(c,mix(haze,zenith,.25),behind*.42);
   o=vec4(mix(c,sky(vec3(dir.x,max(dir.y,0.),dir.z)),clamp(max(edge,air*.85),0.,1.)),1.);
 }`;
 const SKY_V = `#version 300 es
@@ -67,7 +75,7 @@ function build(gl, v, f) {
 }
 
 const rgb = v => [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255];
-// The light through the day: hours, then the sky overhead, the horizon, the sun's glow and light, the shade, and the ground's colours.
+// The light through the day: hours (moved to an early October day from the midwinter one it was drawn for), then the sky overhead, the horizon, the sun's glow and light, the shade, and the ground's colours.
 const DAY = [
   [12.0, 0x8fb2ee, 0xe6edf9, 0xfff0d2, 0xffe9c8, 0x93a3d6, 0xc2cbe9, 0xf4efe8, 0x3345a8, 0],
   [13.6, 0x94b1ea, 0xf0ebec, 0xffe4b8, 0xffdcae, 0x8d9ad0, 0xc5cbe6, 0xf6f1ea, 0x3345a8, 0],
@@ -75,7 +83,7 @@ const DAY = [
   [15.6, 0x8f93d2, 0xffc79a, 0xffa35c, 0xffa566, 0x6167a8, 0x9a9cce, 0xe9d3cc, 0x2a3180, 0.05],
   [16.2, 0x262c6e, 0xc56f7c, 0xff6a3d, 0x9a5f86, 0x41477f, 0x5d62a0, 0xa793b0, 0x1b2058, 0.5],
   [17.2, 0x0a0e26, 0x232b62, 0x000000, 0x30386e, 0x2a3160, 0x39407a, 0x555c96, 0x8793f0, 1],
-].map(r => [r[0], ...r.slice(1, 9).map(rgb), r[9]]);
+].map(r => [r[0] + 3.17, ...r.slice(1, 9).map(rgb), r[9]]);
 
 function dayAt(hour) {
   let i = DAY.findIndex(r => hour < r[0]);
@@ -84,9 +92,9 @@ function dayAt(hour) {
   return a.map((v, k) => Array.isArray(v) ? v.map((x, j) => mix(x, b[k][j], f)) : mix(v, b[k], f));
 }
 
-/** The sun over Castleton in late December: low in the south at noon, and setting in the south-west. */
+/** The sun over Kandersteg in early October, in summer time: it sets just south of west. */
 function sunAt(hour) {
-  const turn = (hour - 12.13) * 15 * Math.PI / 180, lat = 53.35 * Math.PI / 180, dec = -23.1 * Math.PI / 180;
+  const turn = (hour - 13.3) * 15 * Math.PI / 180, lat = 46.5 * Math.PI / 180, dec = -4 * Math.PI / 180;
   const up = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(turn);
   const east = -Math.cos(dec) * Math.sin(turn), north = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(turn);
   const v = [east, up + 0.012, -north], l = Math.hypot(...v);
@@ -148,6 +156,13 @@ export class Terrain {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, H);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    // The lake, drawn flat from its real outline.
+    const flat = document.createElement('canvas'), c = flat.getContext('2d'); flat.width = flat.height = 1024; c.fillStyle = '#fff'; c.beginPath();
+    for (const [lon, lat] of walk.water) c.lineTo((lon - west) / (east - west) * 1024, (north - lat) / (north - south) * 1024);
+    c.fill(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, flat);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    gl.activeTexture(gl.TEXTURE0);
     this.sharpness = this.isSmall ? 1.5 : 1.75; this.slow = 0;
   }
 
@@ -176,11 +191,11 @@ export class Terrain {
     const back = [-Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], eye = t.map((v, i) => v + back[i] * view.distance);
     // Never under a hill.
     const under = this.H[clamp(Math.round((eye[2] / this.kmZ + 0.5) * (this.h - 1)), 0, this.h - 1) * this.w + clamp(Math.round((eye[0] / this.kmX + 0.5) * (this.w - 1)), 0, this.w - 1)] * LIFT / 1000;
-    eye[1] = Math.max(eye[1], under + 0.09);
+    eye[1] = Math.max(eye[1], under + 0.09); this.eye = eye;
     const f = t.map((v, i) => v - eye[i]), fl = Math.hypot(...f), z = f.map(v => -v / fl), xl = Math.hypot(z[2], z[0]), x = [z[2] / xl, 0, -z[0] / xl], y = [z[1] * x[2], z[2] * x[0] - z[0] * x[2], -z[1] * x[0]];
     const dot = v => v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2];
     const look = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x), -dot(y), -dot(z), 1]);
-    const aspect = W / Hh, tall = 1 / Math.tan((aspect < 0.8 ? 50 : 36) * Math.PI / 360), near = 0.03, far = 16;
+    const aspect = W / Hh, tall = 1 / Math.tan((aspect < 0.8 ? 50 : 36) * Math.PI / 360), near = 0.03, far = 24;
     // `shift` moves everything sideways or up, to leave room for what's in front.
     const lens = new Float32Array([tall / aspect, 0, 0, 0, 0, tall, 0, 0, -view.shift[0], -view.shift[1], (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
     const m = this.matrix = mul(lens, look), day = dayAt(hour), sun = sunAt(hour), night = day[9];
@@ -191,7 +206,7 @@ export class Terrain {
     let u = this.sky.u; gl.useProgram(this.sky.p); gl.depthMask(false); skies(u); gl.uniformMatrix4fv(u.inv, false, invert(m)); gl.bindVertexArray(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
     u = this.ground.u; gl.useProgram(this.ground.p); skies(u); gl.uniform3fv(u.sun, light);
     gl.uniformMatrix4fv(u.m, false, m); gl.uniform2f(u.span, this.kmX, this.kmZ); gl.uniform3fv(u.light, day[4]); gl.uniform3fv(u.shade, day[5]); gl.uniform3fv(u.low, day[6]); gl.uniform3fv(u.high, day[7]); gl.uniform3fv(u.line, day[8]);
-    gl.uniform3fv(u.eye, eye); gl.uniform1f(u.lift, LIFT); gl.uniform1i(u.steps, this.isSmall ? 13 : 26); gl.uniform1i(u.heights, 0);
+    gl.uniform3fv(u.eye, eye); gl.uniform1f(u.lift, LIFT); gl.uniform1i(u.steps, this.isSmall ? 13 : 26); gl.uniform1i(u.heights, 0); gl.uniform1i(u.water, 1); gl.uniform4f(u.words, 1 / W, 1 / Hh, innerWidth <= 820 ? 1 : 0, 1);
     gl.bindVertexArray(this.groundV); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
     u = this.line.u; gl.useProgram(this.line.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.lineV); gl.depthMask(false);
     gl.uniformMatrix4fv(u.m, false, m); gl.uniform2f(u.screen, W, Hh); gl.uniform1f(u.done, done);
@@ -205,6 +220,16 @@ export class Terrain {
     // Too much for this device: fewer pixels rather than fewer frames.
     if (this.last && began - this.last < 200) { this.slow = began - this.last > 30 ? this.slow + 1 : Math.max(this.slow - 1, 0); if (this.slow > 14 && this.sharpness > 0.8) { this.sharpness *= 0.8; this.slow = 0; } }
     this.last = began;
+  }
+
+  /** Whether anything stands between you and a place. */
+  sees(p) {
+    const e = this.eye;
+    for (let i = 1; i < 60; i++) {
+      const f = i / 60, x = Math.round((mix(e[0], p[0], f) / this.kmX + 0.5) * (this.w - 1)), y = Math.round((mix(e[2], p[2], f) / this.kmZ + 0.5) * (this.h - 1));
+      if (x >= 0 && y >= 0 && x < this.w && y < this.h && this.H[y * this.w + x] * LIFT / 1000 > mix(e[1], p[1], f) + 0.02) return false;
+    }
+    return true;
   }
 
   /** Where a place is on the page, or nothing if it's behind you. */

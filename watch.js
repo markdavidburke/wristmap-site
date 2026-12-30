@@ -16,7 +16,7 @@ export class Watch {
     this.el = { time: q('.w-time'), dist: q('.w-dist'), clock: q('.w-clock'), turn: q('.w-turn'), smart: q('.w-smart'), climb: q('.w-climb'), climbText: q('.w-climb p'), climbPath: q('.w-climb .fill'), climbLine: q('.w-climb .edge'), climbDot: q('.w-climb i'), outlook: q('.w-outlook'), summary: q('.w-summary') };
     this.points = walk.route.map(p => mercator(p[0], p[1]).map(v => v * ZOOM));
     this.colours = walk.route.map((_, i) => `rgb(${hillColour(walk.slope(i / walk.n)).map(Math.round)})`);
-    this.scale = metresPerWorld(53.35) / ZOOM / TILE; // metres for each point on the screen
+    this.scale = metresPerWorld(46.504) / ZOOM / TILE; // metres for each point on the screen
     this.drawClimb(); this.drawTrack();
   }
 
@@ -46,7 +46,7 @@ export class Watch {
     return image.ready ? image : null;
   }
 
-  /** Where you are, `off` metres to the side of the route. */
+  /** Where you are, `off` metres to the right of the route. */
   spot(t, off) {
     const x = clamp(t) * this.walk.n, i = Math.min(Math.floor(x), this.walk.n - 1), a = this.points[i], b = this.points[i + 1], f = x - i;
     const p = [mix(a[0], b[0], f), mix(a[1], b[1], f)], [u, v] = [this.points[Math.max(i - 4, 0)], this.points[Math.min(i + 5, this.walk.n)]];
@@ -83,11 +83,11 @@ export class Watch {
       gone -= length;
     }
     const me = at(p);
-    if (s.off > 25) {
+    if (Math.abs(s.off) > 25) {
       const back = at(this.spot(s.t + 0.006, 0).p); c.setLineDash([0.1, 6.5]); c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.moveTo(...me); c.lineTo(...back); c.stroke();
       c.strokeStyle = '#141b3c'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(...me); c.lineTo(...back); c.stroke(); c.setLineDash([]);
     }
-    c.save(); c.translate(...me); c.rotate(this.angle + Math.PI / 2 + (s.off > 25 ? 0.5 : 0)); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 11); c.lineTo(0, 5.5); c.lineTo(-10, 11); c.closePath();
+    c.save(); c.translate(...me); c.rotate(this.angle + Math.PI / 2 + (Math.abs(s.off) > 25 ? -0.5 : 0)); c.beginPath(); c.moveTo(0, -14); c.lineTo(10, 11); c.lineTo(0, 5.5); c.lineTo(-10, 11); c.closePath();
     c.fillStyle = '#ff8a3d'; c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.shadowColor = '#0004'; c.shadowBlur = 5; c.stroke(); c.shadowColor = 'transparent'; c.fill(); c.restore();
     this.text(s);
   }
@@ -98,7 +98,7 @@ export class Watch {
     const { el, walk } = this, metres = s.t * walk.metres, i = s.t * walk.n, clock = walk.clock(s.t);
     this.set(el.time, 'textContent', elapsed(clock - START)); this.set(el.dist, 'textContent', distance(metres)); this.set(el.clock, 'textContent', hhmm(clock));
     this.root.classList.toggle('no-signal', s.noSignal);
-    const isOff = s.off > 40, turn = walk.nextTurn(s.t), isClimbing = i > walk.foot && i < walk.top - 2 && !(turn && turn.distance < 60);
+    const isOff = Math.abs(s.off) > 40, turn = walk.nextTurn(s.t), isClimbing = i > walk.foot && i < walk.top - 2 && !(turn && turn.distance < 60);
     const badge = isOff ? { text: 'Turn round', near: 'Now' } : turn && turn.distance < 300 ? { text: turn.text, near: turn.distance < 14 ? 'Now' : `${Math.max(Math.round(turn.distance / 10), 1) * 10} m` } : null;
     el.turn.classList.toggle('on', !!badge); if (badge) this.set(el.turn, 'innerHTML', arrowFor(badge.text) + badge.near);
     el.climb.classList.toggle('on', isClimbing && !isOff); this.root.classList.toggle('climbing', isClimbing && !isOff);
@@ -108,7 +108,7 @@ export class Watch {
       el.climbDot.style.transform = `translate(calc(${x.toFixed(1)} * var(--pt)), calc(${y.toFixed(1)} * var(--pt)))`;
     }
     el.smart.classList.toggle('on', !isClimbing || isOff); el.smart.classList.toggle('warn', isOff);
-    this.set(el.smart, 'innerHTML', isOff ? `${WARN}${Math.round(s.off)} m` : `${FLAG}${distance(walk.metres - metres)}`);
+    this.set(el.smart, 'innerHTML', isOff ? `${WARN}${Math.round(Math.abs(s.off))} m` : `${FLAG}${distance(walk.metres - metres)}`);
     el.outlook.classList.toggle('on', s.sheet === 'outlook'); el.summary.classList.toggle('on', s.sheet === 'summary');
     if (s.sheet === 'outlook') {
       const finish = walk.finish(), spare = SUNSET - finish, from = clock - 25, span = DARK + 25 - from, x = m => (m - from) / span * 100;

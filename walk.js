@@ -15,8 +15,8 @@ export const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 export const mix = (a, b, f) => a + (b - a) * f;
 export const smooth = (a, b, v) => { const f = clamp((v - a) / (b - a)); return f * f * (3 - 2 * f); };
 
-export const START = 12 * 60 + 5, SUNSET = 15 * 60 + 56, DARK = 16 * 60 + 40;
-const REST = { at: 0.455, minutes: 30 }, MOVING = 180;
+export const START = 15 * 60 + 35, SUNSET = 19 * 60 + 6, DARK = 19 * 60 + 36;
+const REST = { at: 0.482, minutes: 30 }, MOVING = 160;
 
 export class Walk {
   constructor(data) {
@@ -24,11 +24,13 @@ export class Walk {
     this.bounds = data.bounds;
     this.size = data.size;
     this.route = data.route;
+    this.water = data.water;
     this.turns = data.turns.map(t => ({ at: t.at, text: t.text }));
     const n = this.n = data.route.length - 1, h = data.route.map(p => p[2]);
     // Evened out, as GPS and paths wobble more than the ground does.
     this.heights = h.map((_, i) => { let s = 0, c = 0; for (let k = Math.max(i - 2, 0); k <= Math.min(i + 2, n); k++) { s += h[k]; c++; } return s / c; });
-    this.top = this.heights.indexOf(Math.max(...this.heights));
+    // Where the climbing is over, though the path may wander a little higher after that.
+    const most = Math.max(...this.heights); this.top = this.heights.findIndex(v => v > most - 18);
     // Naismith's rule: 600 m up takes as long as 5 km along.
     const step = this.metres / n;
     let effort = 0, up = 0, down = 0, level = this.heights[0];
