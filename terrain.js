@@ -10,7 +10,7 @@ const GROUND_F = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec3 w; in vec3 nn; in float h; out vec4 o;
 uniform sampler2D heights; uniform vec2 span; uniform vec3 sun; uniform vec3 light; uniform vec3 shade; uniform vec3 low; uniform vec3 high; uniform vec3 line;
-uniform vec3 eye; uniform vec3 haze; uniform vec3 glow; uniform vec3 zenith; uniform float lift; uniform int steps; uniform float night; uniform sampler2D water; uniform vec4 words;
+uniform vec3 eye; uniform vec3 haze; uniform vec3 glow; uniform vec3 zenith; uniform float lift; uniform int steps; uniform float night; uniform sampler2D water; uniform vec4 words; uniform sampler2D photo; uniform float real;
 vec3 sky(vec3 d){ float up=clamp(d.y*2.2,0.,1.); vec3 c=mix(haze,zenith,pow(up,.7)); float s=max(dot(d,normalize(sun)),0.); return mix(c,glow,min(1.,pow(s,8.)*.42+pow(s,90.)*.4)*(1.-night)); }
 float rule(float v){ float w2=fwidth(v); float f=abs(fract(v-.5)-.5)/max(w2,1e-5); return (1.-clamp(f-.25,0.,1.))*(1.-smoothstep(.25,.6,w2)); }
 void main(){
@@ -23,23 +23,25 @@ void main(){
       float gap=a.y-texture(heights,uv).r*lift/1000.; seen=min(seen,clamp(gap*18./sqrt(d)+.55,0.,1.)); if(seen<=0.)break; d*=steps>20?1.14:1.27; d+=.012; }
   }
   vec3 base=mix(low,high,smoothstep(1100.,2300.,m));
+  // The aerial photo, with its own shadows softened, as the sun here is somewhere else.
+  vec3 pic=pow(texture(photo,w.xz/span+.5).rgb,vec3(.74))*1.1; base=mix(base,pic,real);
   vec3 c=base*(shade*(.80+.24*n.y)+light*(1.-exp(-lit*1.9))*seen*.62);
   // Bare rock where it's steep, so that the faces stand out from the snow and the sky.
-  float rock=smoothstep(1700.,2300.,m)*(1.-smoothstep(.5,.74,n.y)); c*=mix(vec3(1.),vec3(.60,.63,.78),rock);
-  float snow=smoothstep(2650.,3150.,m+(n.y-.7)*700.)*smoothstep(.42,.68,n.y);
+  float rock=smoothstep(1700.,2300.,m)*(1.-smoothstep(.5,.74,n.y)); c*=mix(vec3(1.),vec3(.60,.63,.78),rock*(1.-real));
+  float snow=smoothstep(2650.,3150.,m+(n.y-.7)*700.)*smoothstep(.42,.68,n.y)*(1.-.6*real);
   c=mix(c,shade*(.95+.2*n.y)+light*(1.-exp(-lit*2.2))*seen*.62,snow);
   float far=length(w-eye);
   float thin=rule(m/20.)*.3*(1.-smoothstep(2.5,5.5,far)), bold=rule(m/100.)*.55*(1.-smoothstep(5.,9.,far));
   // Hazier and with fainter lines behind the words, so that they're easy to read.
-  vec2 at=gl_FragCoord.xy*words.xy; float behind=words.z>.5?smoothstep(.5,.62,at.y):1.-smoothstep(.36,.6,at.x); behind*=words.w;
-  c=mix(c,line,max(thin,bold)*(1.-snow*.55)*(1.-behind*.8));
+  vec2 at=gl_FragCoord.xy*words.xy; float behind=words.z>.5?smoothstep(.5,.62,at.y):1.-smoothstep(.36,.6,at.x); behind=max(behind,smoothstep(.86,.97,at.y)*.75*real); behind*=words.w;
+  c=mix(c,line,max(thin,bold)*(1.-snow*.55)*(1.-behind*.8)*(1.-real*.55));
   vec3 dir=normalize(w-eye);
   float wet=smoothstep(.4,.6,texture(water,w.xz/span+.5).r)*(1.-smoothstep(1576.5,1580.,m));
   if(wet>0.){ vec3 up=vec3(0.,1.,0.), r=reflect(dir,up); float glance=pow(1.-max(dot(-dir,up),0.),3.);
     vec3 deep=mix(vec3(.10,.50,.66),vec3(.07,.10,.30),night)*(.45+.55*shade+light*seen*.25); c=mix(c,mix(deep,sky(r),.12+.55*glance),wet); }
   float edge=smoothstep(4.5,5.95,length(w.xz*vec2(.9,1.)));
   float air=1.-exp(-pow(far*.062,1.8));
-  c=mix(c,mix(haze,zenith,.25),behind*.26);
+  c=mix(c,mix(haze,zenith,mix(.25,.1,real)),behind*mix(.26,.68,real));
   o=vec4(mix(c,sky(vec3(dir.x,max(dir.y,0.),dir.z)),clamp(max(edge,air*.85),0.,1.)),1.);
 }`;
 const SKY_V = `#version 300 es
@@ -165,7 +167,18 @@ export class Terrain {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, flat);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     gl.activeTexture(gl.TEXTURE0);
+    this.real = 0; // how much of the photo shows, once it has loaded
     this.sharpness = this.isSmall ? 1.5 : 1.75; this.slow = 0;
+  }
+
+  /** Drapes an aerial photo of exactly this area over the ground. */
+  drape(image) {
+    const gl = this.gl, sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    gl.activeTexture(gl.TEXTURE0); this.draped = performance.now();
   }
 
   /** Metres above the sea. */
@@ -219,7 +232,7 @@ export class Terrain {
     let u = this.sky.u; gl.useProgram(this.sky.p); gl.depthMask(false); skies(u); gl.uniformMatrix4fv(u.inv, false, invert(m)); gl.bindVertexArray(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
     u = this.ground.u; gl.useProgram(this.ground.p); skies(u); gl.uniform3fv(u.sun, light);
     gl.uniformMatrix4fv(u.m, false, m); gl.uniform2f(u.span, this.kmX, this.kmZ); gl.uniform3fv(u.light, day[4]); gl.uniform3fv(u.shade, day[5]); gl.uniform3fv(u.low, day[6]); gl.uniform3fv(u.high, day[7]); gl.uniform3fv(u.line, day[8]);
-    gl.uniform3fv(u.eye, eye); gl.uniform1f(u.lift, LIFT); gl.uniform1i(u.steps, this.isSmall ? 13 : 26); gl.uniform1i(u.heights, 0); gl.uniform1i(u.water, 1); gl.uniform4f(u.words, 1 / W, 1 / Hh, innerWidth <= 820 ? 1 : 0, 1);
+    gl.uniform3fv(u.eye, eye); gl.uniform1f(u.lift, LIFT); gl.uniform1i(u.steps, this.isSmall ? 13 : 26); gl.uniform1i(u.heights, 0); gl.uniform1i(u.water, 1); gl.uniform1i(u.photo, 2); gl.uniform1f(u.real, this.real); gl.uniform4f(u.words, 1 / W, 1 / Hh, innerWidth <= 820 ? 1 : 0, 1);
     gl.bindVertexArray(this.groundV); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
     u = this.line.u; gl.useProgram(this.line.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.lineV); gl.depthMask(false);
     gl.uniformMatrix4fv(u.m, false, m); gl.uniform2f(u.screen, W, Hh); gl.uniform1f(u.done, done);

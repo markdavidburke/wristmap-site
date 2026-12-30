@@ -113,6 +113,10 @@ box-shadow:0 0 0 calc(var(--pt)*5) #05060d,0 0 0 calc(var(--pt)*13) #9ea3b4,0 0 
 /* Late in the day the ground is dark while the sky is still bright. */
 .low-sun .ridge,.low-sun .places span{color:#f6f3ff}.low-sun .places span{text-shadow:0 0 6px #2a3180aa}
 
+/* Over the photo, which is dark in places at any hour */
+.real .ridge,.real .places span:not(.peak){color:#fff}.real .places span:not(.peak),.real .ridge a{text-shadow:0 0 3px #0b1029cc,0 1px 8px #0b1029b3}.real .ridge a{opacity:1}
+.real .ridge .hill{opacity:.32}.real .ridge .walked{opacity:.95}
+
 /* After dark */
 .phone,.yours,.where,.soon,footer{position:relative;padding:clamp(80px,11vw,170px) var(--gutter)}
 .phone{background:linear-gradient(#0a0e26,#151b41 70%)}
@@ -169,7 +173,7 @@ summary{cursor:pointer;padding:18px 0;font-weight:600;color:#fff;font-size:1.08e
   .copy p{margin-top:.75em;font-size:17px;line-height:1.42}
   h1{font-size:clamp(42px,12.5vw,64px)}h2{font-size:clamp(33px,9.2vw,52px)}
   .wrist .watch{right:auto;left:50%;top:auto;bottom:calc(-100vh + 118px);bottom:calc(-100svh + 118px);width:min(44vw,29vh);margin-left:calc(min(44vw,29vh)/-2)}
-  .hero .go{flex-direction:column;align-items:flex-start}
+  .hero .go{flex-direction:column;align-items:flex-start}.real .hero .go span{color:#fff;text-shadow:0 0 3px #0b1029cc,0 1px 8px #0b1029b3}
   .veil{background:linear-gradient(var(--sky) 0,color-mix(in srgb,var(--sky) 70%,transparent) 34%,transparent 56%)}
   .ridge{height:86px;margin-top:-86px}.ridge li{display:none}.ridge li:has([aria-current]){display:block;left:50%!important;transform:translateX(-50%)}
   .places span{font-size:12px}.places span:after{height:16px}

@@ -29,6 +29,12 @@ let ground = null, wanted = true;
 const watch = new Watch($('#watch'), walk, () => { wanted = true; });
 try { ground = new Terrain($('#ground'), walk, new Uint16Array(raw)); } catch (e) { document.body.classList.add('no-ground'); console.info('Without the 3D ground:', e.message); }
 
+// The page works without the photo, so it comes last, and not at all for anyone saving data.
+if (ground && !navigator.connection?.saveData) {
+  const photo = new Image(); photo.src = ground.isSmall ? 'images/land-small.webp' : 'images/land.webp';
+  photo.decode().then(() => { ground.drape(photo); document.body.classList.add('real'); wanted = true; }, () => {});
+}
+
 // The summary's figures come from the walk too.
 const moving = walk.finish() - START, put = (n, v) => { document.querySelector(`[data-${n}]`).textContent = v; }, pace = Math.round(moving * 60 / (walk.metres / 1000));
 put('moving', elapsed(moving)); put('distance', distance(walk.metres)); put('climb', `${Math.round(walk.ascent[walk.n])} m`); put('descent', `${Math.round(walk.descent[walk.n])} m`); put('pace', `${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, '0')}`);
@@ -42,7 +48,7 @@ put('moving', elapsed(moving)); put('distance', distance(walk.metres)); put('cli
   $('#ridge ol').innerHTML = chapters.slice(1).map(c => `<li style="left:${c.dataset.t * 100}%"><a href="#${c.id}">${c.dataset.name}</a></li>`).join('');
 }
 const links = [...document.querySelectorAll('#ridge a')], bar = $('#gone rect'), labels = ground ? PLACES.map(([name, height, lon, lat]) => {
-  const el = document.createElement('span'); el.innerHTML = name + (height && `<i>${height}</i>`); $('#places').append(el);
+  const el = document.createElement('span'); el.innerHTML = name + (height && `<i>${height}</i>`); el.classList.toggle('peak', !!height); $('#places').append(el);
   return { el, at: ground.world(lon, lat, 22) };
 }) : [];
 
@@ -75,6 +81,7 @@ function draw() {
   if (!wanted && now === past && watch.isSettled) return;
   if (day.getBoundingClientRect().bottom < -80) { document.querySelector('.top').style.setProperty('--page-ink', '#f6f3ff'); return; }
   wanted = false; past = now;
+  if (ground?.draped && ground.real < 1) { ground.real = still.matches ? 1 : smooth(0, 900, performance.now() - ground.draped); wanted = true; }
 
   const s = now, [ta, tb, tf] = between(stops, s), t = mix(ta, tb, tf), isTall = innerWidth <= 820, [va, vb, vf] = between(isTall ? TALL_VIEWS : WIDE_VIEWS, s);
   const near = 1 - clamp(Math.abs(s - 4) * 2.2 - 0.35), off = WRONG * near * near * (3 - 2 * near);
