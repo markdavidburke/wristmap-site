@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WristMap · Hiking maps for Apple Watch</title>
+<meta name="description" content="WristMap puts a proper hiking map on your Apple Watch. It shows the paths, finds the way, and tells you whether you'll be back before dark, with or without a signal.">
+<meta property="og:title" content="WristMap · Hiking maps for Apple Watch">
+<meta property="og:description" content="The whole walk, on your wrist. Paths, directions, hills and daylight, with or without a signal.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://markdavidburke.github.io/wristmap-site/">
+<meta property="og:image" content="https://markdavidburke.github.io/wristmap-site/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9dbbee">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<a class="skip" href="#phone">Skip the walk</a>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="100 250 830 480" aria-hidden="true"><path d="M150 675 317 500 408 583 565 345 667 482 731 428 872 630"/><circle cx="565" cy="345" r="79"/><circle class="core" cx="565" cy="345" r="39"/></svg>WristMap</a>
+  <nav aria-label="Main"><a href="#phone">iPhone app</a><a href="#where">Where it works</a><a href="support.html">Support</a></nav>
+</header>
+
+<main>
+<section class="day" id="day" aria-label="A day's walk with WristMap">
+  <div class="wrist" aria-hidden="true">
+    <div class="watch" id="watch">
+      <span class="crown"></span><span class="key"></span>
+      <div class="screen">
+        <canvas></canvas>
+        <div class="w-time">0:00</div><div class="w-dist">0 m</div>
+        <div class="w-clock-row"><svg class="w-lost" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM3 3l18 18"/></svg><span class="w-clock">12:05</span></div>
+        <div class="w-turn"></div>
+        <div class="w-compass"><svg viewBox="0 0 24 24"><path d="M12 3 19 20 12 16.4 5 20z"/></svg></div>
+        <div class="w-smart"></div>
+        <div class="w-climb"><p></p><svg viewBox="0 0 176 44" preserveAspectRatio="none"><path class="fill"/><path class="edge" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+        <div class="w-sheet w-outlook"><em>Will I make it?</em><strong></strong><div class="strip"><i class="end"></i><i class="now"></i></div><dl><div><dt>Finish</dt><dd class="finish"></dd></div><div><dt>Sunset</dt><dd>15:56</dd></div><div><dt>Dark</dt><dd>16:40</dd></div></dl></div>
+        <div class="w-sheet w-summary"><em>Summary</em><b class="hike">Hike</b><strong data-moving></strong><dl class="figures"><div><dd data-distance></dd><dt>Distance</dt></div><div><dd data-climb></dd><dt>Climb</dt></div><div><dd data-descent></dd><dt>Descent</dt></div><div><dd data-pace></dd><dt>Pace per km</dt></div></dl><svg viewBox="0 0 176 72"><path class="w-track"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="ground"></canvas>
+    <div class="veil"></div>
+    <div class="places" id="places"></div>
+    <div class="me" id="me"></div>
+  </div>
+
+  <div class="chapters">
+    <article class="chapter hero" id="start" data-t="0">
+      <div class="copy">
+        <h1>The whole walk, on your wrist.</h1>
+        <p>WristMap is a proper hiking map for Apple Watch. It shows the paths, finds the way, and tells you whether you’ll be back before dark, with or without a signal.</p>
+        <p class="go"><a class="button" href="#turns">Walk the Great Ridge</a><span>Coming to Apple Watch and iPhone</span></p>
+      </div>
+    </article>
+    <article class="chapter" id="turns" data-t="0.1203" data-name="Castleton">
+      <div class="copy"><h2>A tap before every turn.</h2><p>One pattern for left and another for right, so your hands can stay in your pockets. Look down and there’s the arrow, the distance, and the road’s name in the list.</p></div>
+    </article>
+    <article class="chapter" id="climb" data-t="0.243" data-name="The climb">
+      <div class="copy"><h2>See what’s left of the hill.</h2><p>On a climb, its shape takes over the bottom of the map: how much higher, how much further, how steep. The route is coloured to match, from red for uphill to green for down.</p></div>
+    </article>
+    <article class="chapter" id="signal" data-t="0.3333" data-name="Mam Tor">
+      <div class="copy"><h2>Lose the signal. Keep the map.</h2><p>Choose an area on your iPhone and send it to your watch. On the hill nothing changes when the signal goes, because it’s the same map either way.</p></div>
+    </article>
+    <article class="chapter" id="wrong-turn" data-t="0.553" data-name="Back Tor">
+      <div class="copy"><h2>Go wrong. It finds the way back.</h2><p>Fifty metres off the route, your watch works out a way back to it along real paths. Inside a downloaded map it does that by itself, with your phone at home.</p></div>
+    </article>
+    <article class="chapter" id="daylight" data-t="0.664" data-name="Lose Hill" data-sheet="outlook">
+      <div class="copy"><h2>Will I make it?</h2><p>It learns your pace, counts the climbs still to come, and checks them against sunset and your battery. If it’s getting tight, it taps your wrist while there’s still time to turn back.</p><p class="small">It’s an estimate. Ground, weather and long stops can slow you down.</p></div>
+    </article>
+    <article class="chapter last" id="home" data-t="1" data-name="Castleton" data-sheet="summary">
+      <div class="copy"><h2>Home before dark.</h2><p>Your walk is in Apple Health before your boots are off, with its laps, climbs and heart rate. On your iPhone you can fly back over it in 3D, or export it as GPX or FIT.</p></div>
+    </article>
+    <div class="after" data-after></div>
+  </div>
+
+  <nav class="ridge" id="ridge" aria-label="Places on the walk"><svg preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="gone"><rect x="0" y="0" width="0" height="100"/></clipPath></defs><path class="hill"/><path class="hill walked" clip-path="url(#gone)"/></svg><ol></ol></nav>
+</section>
+
+<section class="phone" id="phone">
+  <div class="intro"><h2>Plan it tonight on your iPhone.</h2><p>The iPhone app is where routes are made and walks come home to. Then one tap sends the route to your watch, with the map around it.</p></div>
+  <ul class="shots">
+    <li><div class="handset"><img src="images/plan.jpg" width="603" height="1311" loading="lazy" alt="The planner: a route round the Great Ridge on a map, with its distance, climb, time and hill graph"></div><h3>Tap where you want to go</h3><p>The route follows the paths in between, and picks different ones for a hike, a run or a ride. Drag any part of it to change your mind.</p></li>
+    <li><div class="handset"><img src="images/hills.jpg" width="603" height="1311" loading="lazy" alt="A saved route with a finger’s place picked on the hill graph and marked on the map"></div><h3>Slide along the hills</h3><p>Run a finger along the graph to see each place on the map, how high it is and how steep it gets.</p></li>
+    <li><div class="handset"><img src="images/ground.jpg" width="603" height="1311" loading="lazy" alt="The route over the hills on a 3D map"></div><h3>See the shape of the ground</h3><p>Tilt the map into 3D before you go, or fly the whole route from start to finish.</p></li>
+  </ul>
+</section>
+
+<section class="yours" id="yours">
+  <div class="intro"><h2>Put things where you want them.</h2><p>Big time, tiny compass, directions out of the way. Design the screen on your iPhone, save as many as you like, and give each activity its own. Try it: drag anything on this watch.</p>
+    <div class="tools"><strong>Pick something on the watch</strong>
+      <div role="group" aria-label="Size"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div>
+      <div role="group" aria-label="Colour" class="inks"><button data-ink="ink" aria-label="Automatic"></button><button data-ink="orange" aria-label="Orange"></button><button data-ink="red" aria-label="Red"></button><button data-ink="purple" aria-label="Purple"></button><button data-ink="blue" aria-label="Blue"></button></div>
+    </div>
+  </div>
+  <div class="watch big"><span class="crown"></span><span class="key"></span><div class="screen face">
+    <img src="images/face.webp" width="820" height="1004" alt="" loading="lazy">
+    <span class="w-clock">10:09</span>
+    <button class="piece" data-name="Time" data-size="m" data-ink="ink" style="left:6.5%;top:7%">1:24:05</button>
+    <button class="piece" data-name="Distance" data-size="s" data-ink="ink" style="left:6.5%;top:20%">4.31 km</button>
+    <button class="piece" data-name="Heart rate" data-size="s" data-ink="red" style="left:6.5%;top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.5 2.5 5.5 4.7 3.5 7.3 3.5c2 0 3.7 1.1 4.7 2.9 1-1.8 2.7-2.9 4.7-2.9 2.6 0 4.8 2 4.8 5 0 3.5-2.5 7-9.5 12z" fill="currentColor"/></svg>128</button>
+    <button class="piece pill" data-name="Directions" data-size="s" data-ink="ink" style="left:54%;top:18%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21v-4a4 4 0 0 1 4-4h10M14 8l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>180 m</button>
+    <button class="piece" data-name="Height" data-size="s" data-ink="ink" style="left:57%;top:85%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19 9 7l4 6 2.5-3.5L22 19z" fill="currentColor"/></svg>416 m</button>
+    <button class="piece round" data-name="Compass" data-size="s" data-ink="red" style="left:6.5%;top:82%" aria-label="Compass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16.4 5 20z" fill="currentColor"/></svg></button>
+  </div></div>
+</section>
+
+<section class="where" id="where">
+  <div class="intro"><h2>Where it works.</h2><p>We’re doing the UK properly first. Here’s what that means today.</p></div>
+  <table>
+    <thead><tr><th scope="col"><span class="hidden">Feature</span></th><th scope="col">In the UK</th><th scope="col">Everywhere else</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Live map on watch and iPhone</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><th scope="row">Recording to Apple Health</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><th scope="row">Following a GPX, TCX or FIT route</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><th scope="row">Back to the start, the way you came</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      <tr><th scope="row">Maps to download</th><td class="yes">Yes</td><td>Not yet</td></tr>
+      <tr><th scope="row">Planning along paths</th><td class="yes">Yes</td><td>Not yet</td></tr>
+      <tr><th scope="row">Turn directions</th><td class="yes">Yes</td><td>Not yet</td></tr>
+      <tr><th scope="row">Searching for places by name</th><td class="yes">Yes</td><td>Not yet</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="soon">
+  <h2>Nearly ready to set off.</h2>
+  <p>WristMap is still being made and tested on real walks. It isn’t on the App Store yet. It needs watchOS 10 and iOS 17, or later.</p>
+  <p><a class="button" href="#start">Walk it again</a></p>
+</section>
+</main>
+
+<footer>
+  <p><a href="support.html">Support</a> <a href="privacy.html">Privacy</a></p>
+  <p>The walk at the top of this page is a sample, drawn in your browser from the same map data the app uses. Maps can be wrong or out of date, so don’t rely on one alone where a mistake could be dangerous.</p>
+  <p class="credits">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. iPhone pictures © <a href="https://www.mapbox.com/about/maps">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Heights © <a href="https://mapterhorn.com/attribution">Mapterhorn</a>, containing public sector information licensed under the Open Government Licence v3.0: © Environment Agency and database right, Scottish Government, Welsh Government and Natural Resources Wales. Copernicus GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved. <a href="https://esa-worldcover.org/en/data-access">Land cover</a> © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium. Apple Watch and iPhone are trademarks of Apple Inc. WristMap isn’t connected with Apple.</p>
+  <p>© 2026 WristMap</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
