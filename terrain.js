@@ -24,6 +24,8 @@ void main(){
   }
   vec3 base=mix(low,high,smoothstep(1100.,2300.,m));
   vec3 c=base*(shade*(.80+.24*n.y)+light*(1.-exp(-lit*1.9))*seen*.62);
+  // Bare rock where it's steep, so that the faces stand out from the snow and the sky.
+  float rock=smoothstep(1700.,2300.,m)*(1.-smoothstep(.5,.74,n.y)); c*=mix(vec3(1.),vec3(.60,.63,.78),rock);
   float snow=smoothstep(2650.,3150.,m+(n.y-.7)*700.)*smoothstep(.42,.68,n.y);
   c=mix(c,shade*(.95+.2*n.y)+light*(1.-exp(-lit*2.2))*seen*.62,snow);
   float far=length(w-eye);
@@ -37,7 +39,7 @@ void main(){
     vec3 deep=mix(vec3(.10,.50,.66),vec3(.07,.10,.30),night)*(.45+.55*shade+light*seen*.25); c=mix(c,mix(deep,sky(r),.12+.55*glance),wet); }
   float edge=smoothstep(4.5,5.95,length(w.xz*vec2(.9,1.)));
   float air=1.-exp(-pow(far*.062,1.8));
-  c=mix(c,mix(haze,zenith,.25),behind*.42);
+  c=mix(c,mix(haze,zenith,.25),behind*.26);
   o=vec4(mix(c,sky(vec3(dir.x,max(dir.y,0.),dir.z)),clamp(max(edge,air*.85),0.,1.)),1.);
 }`;
 const SKY_V = `#version 300 es
@@ -77,8 +79,8 @@ function build(gl, v, f) {
 const rgb = v => [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255];
 // The light through the day: hours (moved to an early October day from the midwinter one it was drawn for), then the sky overhead, the horizon, the sun's glow and light, the shade, and the ground's colours.
 const DAY = [
-  [12.0, 0x8fb2ee, 0xe6edf9, 0xfff0d2, 0xffe9c8, 0x93a3d6, 0xc2cbe9, 0xf4efe8, 0x3345a8, 0],
-  [13.6, 0x94b1ea, 0xf0ebec, 0xffe4b8, 0xffdcae, 0x8d9ad0, 0xc5cbe6, 0xf6f1ea, 0x3345a8, 0],
+  [12.0, 0x6b98e6, 0xc3d6f5, 0xfff0d2, 0xffe9c8, 0x93a3d6, 0xc2cbe9, 0xf4efe8, 0x3345a8, 0],
+  [13.6, 0x7199e2, 0xd6dcf0, 0xffe4b8, 0xffdcae, 0x8d9ad0, 0xc5cbe6, 0xf6f1ea, 0x3345a8, 0],
   [14.8, 0x7f97dc, 0xf9dcc0, 0xffc07a, 0xffc48c, 0x7f86c4, 0xb9bfe0, 0xf4e9e0, 0x35409c, 0],
   [15.6, 0x8f93d2, 0xffc79a, 0xffa35c, 0xffa566, 0x6167a8, 0x9a9cce, 0xe9d3cc, 0x2a3180, 0.05],
   [16.2, 0x262c6e, 0xc56f7c, 0xff6a3d, 0x9a5f86, 0x41477f, 0x5d62a0, 0xa793b0, 0x1b2058, 0.5],
@@ -187,11 +189,22 @@ export class Terrain {
   draw(view, hour, done) {
     const gl = this.gl, began = performance.now();
     this.resize();
-    const W = this.canvas.width, Hh = this.canvas.height, a = view.azimuth * Math.PI / 180, p = view.pitch * Math.PI / 180, t = view.target;
-    const back = [-Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], eye = t.map((v, i) => v + back[i] * view.distance);
-    // Never under a hill.
-    const under = this.H[clamp(Math.round((eye[2] / this.kmZ + 0.5) * (this.h - 1)), 0, this.h - 1) * this.w + clamp(Math.round((eye[0] / this.kmX + 0.5) * (this.w - 1)), 0, this.w - 1)] * LIFT / 1000;
-    eye[1] = Math.max(eye[1], under + 0.09); this.eye = eye;
+    const W = this.canvas.width, Hh = this.canvas.height, a = view.azimuth * Math.PI / 180, t = view.target, spot = [t[0], t[1] + 0.12, t[2]];
+    const place = pitch => {
+      const p = pitch * Math.PI / 180, back = [-Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)], e = this.eye = t.map((v, i) => v + back[i] * view.distance);
+      // Never under a hill.
+      const under = this.H[clamp(Math.round((e[2] / this.kmZ + 0.5) * (this.h - 1)), 0, this.h - 1) * this.w + clamp(Math.round((e[0] / this.kmX + 0.5) * (this.w - 1)), 0, this.w - 1)] * LIFT / 1000;
+      e[1] = Math.max(e[1], under + 0.09);
+      return this.sees(spot);
+    };
+    // Rises just enough to look over a hill in the way.
+    if (!place(view.pitch)) {
+      let low = view.pitch, high = low;
+      while (high < 75) { high += 4; if (place(high)) break; low = high; }
+      for (let i = 0; i < 6; i++) { const middle = (low + high) / 2; if (place(middle)) high = middle; else low = middle; }
+      place(high);
+    }
+    const eye = this.eye;
     const f = t.map((v, i) => v - eye[i]), fl = Math.hypot(...f), z = f.map(v => -v / fl), xl = Math.hypot(z[2], z[0]), x = [z[2] / xl, 0, -z[0] / xl], y = [z[1] * x[2], z[2] * x[0] - z[0] * x[2], -z[1] * x[0]];
     const dot = v => v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2];
     const look = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x), -dot(y), -dot(z), 1]);

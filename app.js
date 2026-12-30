@@ -8,14 +8,14 @@ designer($('.yours'));
 
 // Where the camera is at each chapter: which way it looks, how far off and how steeply, and how much of the whole walk it keeps in view.
 const WIDE_VIEWS = [
-  { azimuth: 88, distance: 4.9, pitch: 17, whole: 1, shift: [0.02, -0.5] },
-  { azimuth: 74, distance: 2.5, pitch: 18, whole: 0.12, shift: [0.06, -0.34] },
-  { azimuth: 62, distance: 2.7, pitch: 17, whole: 0.12, shift: [0.0, -0.3] },
-  { azimuth: 52, distance: 2.5, pitch: 14, whole: 0.12, shift: [-0.02, -0.3] },
-  { azimuth: 185, distance: 1.7, pitch: 30, whole: 0, shift: [0.1, -0.2] },
-  { azimuth: 105, distance: 2.9, pitch: 13, whole: 0.12, shift: [0.02, -0.34] },
-  { azimuth: 100, distance: 4.4, pitch: 14, whole: 0.5, shift: [0.05, -0.42] },
-  { azimuth: 104, distance: 5.4, pitch: 12, whole: 0.8, shift: [0.05, -0.48] },
+  { azimuth: 96, distance: 4.8, pitch: 13, whole: 1, shift: [0.0, -0.5] },
+  { azimuth: 104, distance: 2.6, pitch: 9, whole: 0.12, shift: [0.04, -0.52] },
+  { azimuth: 89, distance: 3.1, pitch: 11, whole: 0.14, shift: [-0.06, -0.6] },
+  { azimuth: 12, distance: 2.7, pitch: 8, whole: 0.12, shift: [0.03, -0.5] },
+  { azimuth: 185, distance: 1.6, pitch: 14, whole: 0, shift: [0.08, -0.5] },
+  { azimuth: 108, distance: 2.9, pitch: 9, whole: 0.12, shift: [0.04, -0.52] },
+  { azimuth: 104, distance: 4.4, pitch: 11, whole: 0.5, shift: [0.05, -0.52] },
+  { azimuth: 104, distance: 5.4, pitch: 11, whole: 0.8, shift: [0.05, -0.5] },
 ];
 // On a phone, the words are above the walk instead of beside it, so two chapters need another angle.
 const TALL_VIEWS = WIDE_VIEWS.map((v, i) => ({ ...v, ...{ 1: { azimuth: 96, distance: 2.4, pitch: 11 }, 4: { azimuth: 60, distance: 1.9, pitch: 26 } }[i] }));
@@ -108,7 +108,7 @@ function draw() {
   for (const { el, at } of labels) {
     const c = ground.project(at); if (!c || !ground.sees(at)) { el.style.opacity = 0; continue; }
     const clear = isTall ? smooth(innerHeight * (s < 0.7 ? 0.56 : 0.4), innerHeight * (s < 0.7 ? 0.6 : 0.44), c[1]) * (1 - smooth(innerHeight * 0.6, innerHeight * 0.64, c[1])) : Math.max(smooth(copy, copy + 60, c[0]), smooth(innerHeight * 0.67, innerHeight * 0.72, c[1])) * (1 - smooth(innerWidth * 0.93, innerWidth * 0.97, c[0]));
-    el.style.opacity = clear * (1 - smooth(11, 13, c[2])) * (1 - smooth(6.3, 6.8, s));
+    el.style.opacity = clear * smooth(96, 116, c[1]) * (1 - smooth(11, 13, c[2])) * (1 - smooth(6.3, 6.8, s));
     el.style.transform = `translate(${c[0]}px,${c[1] - 34}px) translate(-50%,-100%)`;
   }
 }
