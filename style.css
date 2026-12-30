@@ -18,6 +18,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ember);outline-offs
 .skip:focus{transform:none}
 
 .top{position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:max(18px,env(safe-area-inset-top)) var(--gutter) 14px;color:var(--page-ink,#f2f4ff);transition:color .5s}
+/* Past the walk, a dark bar keeps the menu readable over whatever scrolls under it. */
+.top::before{content:"";position:absolute;z-index:-1;inset:0;background:#0b1029db;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px var(--line);opacity:0;transition:opacity .3s}
+.top.over{color:#f6f3ff}.top.over::before{opacity:1}
 .brand{display:flex;align-items:center;gap:10px;font-weight:720;font-stretch:108%;letter-spacing:-.02em;font-size:21px;text-decoration:none}
 .brand svg{width:38px;fill:none;stroke:var(--ember);stroke-width:86;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .brand circle{fill:#fff;stroke:none}.brand .core{fill:var(--ember)}
