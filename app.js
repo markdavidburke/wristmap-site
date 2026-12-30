@@ -55,11 +55,26 @@ const links = [...document.querySelectorAll('#ridge a')], bar = $('#gone rect'),
   return { el, at: ground.world(lon, lat, 22) };
 }) : [];
 
+// The words all share one place on the screen, so that they fade from one chapter to the next instead of pushing past each other.
+const copies = chapters.map(c => { const copy = c.querySelector('.copy'); copy.dataset.chapter = c.id; return copy; });
+{
+  const words = document.createElement('div'); words.className = 'words'; words.append(...copies); $('.wrist').after(words);
+  // Someone moving through the page by keyboard gets the chapter they've reached.
+  words.addEventListener('focusin', e => { const copy = e.target.closest('.copy'); if (!copy.classList.contains('now')) document.getElementById(copy.dataset.chapter).scrollIntoView(); });
+}
+/** The old words have gone before the next arrive. The button only changes its name, and stays. */
+function fade(s) {
+  copies.forEach((copy, i) => {
+    const f = s - i; copy.style.setProperty('--shown', (f < 0 ? smooth(-0.32, -0.1, f) : 1 - smooth(0.36, 0.6, f)).toFixed(3));
+    copy.classList.toggle('now', f >= -0.36 && f < 0.64);
+  });
+}
+
 // Whether the button reaches down to where you'd be walking, about halfway down a phone's screen.
 let isTight = false;
 /** Puts every chapter's button at the same place on the screen, as low as the longest words need, with the words just above it. */
 function lineUp() {
-  const all = chapters.map(c => { const copy = c.querySelector('.copy'), b = copy.querySelector('.button'); copy.style.top = ''; return { copy, top: parseFloat(getComputedStyle(copy).top), end: b.offsetTop + b.offsetHeight }; });
+  const all = copies.map(copy => { const b = copy.querySelector('.button'); copy.style.top = ''; return { copy, top: parseFloat(getComputedStyle(copy).top), end: b.offsetTop + b.offsetHeight }; });
   const low = Math.max(...all.map(a => a.top + a.end));
   for (const a of all) a.copy.style.top = `${low - a.end}px`;
   isTight = low > innerHeight * 0.468 - 28;
@@ -92,6 +107,7 @@ function draw() {
   now = Math.abs(gap) > 1.6 || still.matches ? goal : now + gap * 0.13;
   if (Math.abs(goal - now) < 0.0004) now = goal;
   if (!wanted && now === past && watch.isSettled) return;
+  fade(now);
   if (day.getBoundingClientRect().bottom < -80) { document.querySelector('.top').style.setProperty('--page-ink', '#f6f3ff'); return; }
   wanted = false; past = now;
   if (ground?.draped && ground.real < 1) { ground.real = still.matches ? 1 : smooth(0, 900, performance.now() - ground.draped); wanted = true; }
