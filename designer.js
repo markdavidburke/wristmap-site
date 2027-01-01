@@ -1,12 +1,13 @@
 // A small version of the app's watch screen designer: drag things about, tap one to change its size and colour.
 export function designer(root) {
-  const face = root.querySelector('.face'), list = [...face.querySelectorAll('.piece')], sizes = ['s', 'm', 'l'], bar = root.querySelector('.tools'), name = bar.querySelector('strong');
+  const face = root.querySelector('.face'), list = [...face.querySelectorAll('.piece')], bar = root.querySelector('.tools'), name = bar.querySelector('strong'), slider = bar.querySelector('input');
   let chosen = null; const hint = name.textContent;
   const box = () => face.getBoundingClientRect();
   const show = piece => {
     chosen = piece; list.forEach(p => p.classList.toggle('chosen', p === piece));
     bar.classList.toggle('on', !!piece); name.textContent = piece ? piece.dataset.name : hint;
-    bar.querySelectorAll('button').forEach(b => { b.disabled = !piece; b.setAttribute('aria-pressed', !!piece && (b.dataset.size ? piece.dataset.size === b.dataset.size : piece.dataset.ink === b.dataset.ink)); });
+    slider.disabled = !piece; if (piece) slider.value = piece.style.getPropertyValue('--k') || 1;
+    bar.querySelectorAll('button').forEach(b => { b.disabled = !piece; b.setAttribute('aria-pressed', !!piece && piece.dataset.ink === b.dataset.ink); });
   };
   /** Kept on the screen, and clear of the clock in the corner. */
   const put = (piece, x, y) => {
@@ -33,8 +34,14 @@ export function designer(root) {
   }
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !chosen) return;
-    if (b.dataset.size) chosen.dataset.size = b.dataset.size; else chosen.dataset.ink = b.dataset.ink;
-    put(chosen, ...where(chosen)); show(chosen);
+    chosen.dataset.ink = b.dataset.ink; show(chosen);
+  });
+  // It grows from its middle, and stays on the screen.
+  slider.addEventListener('input', () => {
+    if (!chosen) return;
+    const size = () => { const f = box(), p = chosen.getBoundingClientRect(); return [p.width / f.width, p.height / f.height]; };
+    const [x, y] = where(chosen), [w, h] = size(); chosen.style.setProperty('--k', slider.value);
+    const [W, H] = size(); put(chosen, x - (W - w) / 2, y - (H - h) / 2);
   });
   show(null);
 }
