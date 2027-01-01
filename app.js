@@ -9,18 +9,19 @@ const file = path => new URL(path, import.meta.url).href, $ = s => document.quer
 designer($('.yours')); pages($('.during'));
 
 // Where the camera is at each chapter: which way it looks, how far off and how steeply, and how much of the whole walk it keeps in view.
+// It eases round to look over the lake at the high path, then stays facing that way, so the trail and the lake are always in sight and it's never behind a mountain.
 const WIDE_VIEWS = [
   { azimuth: 96, distance: 4.8, pitch: 13, whole: 1, shift: [0.0, -0.5] },
-  { azimuth: 104, distance: 2.6, pitch: 9, whole: 0.12, shift: [0.04, -0.52] },
-  { azimuth: 89, distance: 3.1, pitch: 11, whole: 0.14, shift: [-0.06, -0.6] },
-  { azimuth: 12, distance: 2.7, pitch: 8, whole: 0.12, shift: [0.03, -0.5] },
-  { azimuth: 185, distance: 1.6, pitch: 14, whole: 0, shift: [0.08, -0.5] },
-  { azimuth: 108, distance: 2.9, pitch: 9, whole: 0.12, shift: [0.04, -0.52] },
-  { azimuth: 104, distance: 4.4, pitch: 11, whole: 0.5, shift: [0.05, -0.52] },
-  { azimuth: 104, distance: 5.4, pitch: 11, whole: 0.8, shift: [0.05, -0.5] },
+  { azimuth: 84, distance: 2.6, pitch: 10, whole: 0.12, shift: [0.04, -0.52] },
+  { azimuth: 54, distance: 3.0, pitch: 14, whole: 0.16, shift: [-0.04, -0.5] },
+  { azimuth: 24, distance: 3.4, pitch: 19, whole: 0.1, shift: [0.06, -0.22] },
+  { azimuth: 24, distance: 3.4, pitch: 25, whole: 0.25, shift: [0.02, -0.25] },
+  { azimuth: 24, distance: 3.4, pitch: 25, whole: 0.3, shift: [0.08, -0.3] },
+  { azimuth: 24, distance: 3.6, pitch: 25, whole: 0.7, shift: [0.1, -0.3] },
+  { azimuth: 24, distance: 4.0, pitch: 25, whole: 0.8, shift: [0.1, -0.3] },
 ];
-// On a phone, the words are above the walk instead of beside it, so two chapters need another angle.
-const TALL_VIEWS = WIDE_VIEWS.map((v, i) => ({ ...v, ...{ 1: { azimuth: 96, distance: 2.4, pitch: 11 }, 4: { azimuth: 60, distance: 1.9, pitch: 26 } }[i] }));
+// On a phone, the words are above the walk instead of beside it, so the trail has to stay lower at first.
+const TALL_VIEWS = WIDE_VIEWS.map((v, i) => ({ ...v, ...{ 1: { azimuth: 96, distance: 2.9, pitch: 5 }, 2: { pitch: 8, distance: 3.3 } }[i] }));
 const PLACES = [['Blüemlisalphorn', 3663, 7.77251, 46.4889], ['Doldenhorn', 3638, 7.73496, 46.46856], ['Fründenhorn', 3368, 7.75746, 46.47669], ['Dündenhorn', 2862, 7.72953, 46.52013], ['Ober Bergli', 0, 7.73494, 46.50877], ['Oeschinensee', 0, 7.7255, 46.4984], [$('#turns').dataset.name, 0, 7.69725, 46.50214]];
 // The wrong turn goes left, where the real path bends right.
 const WRONG = -128;
