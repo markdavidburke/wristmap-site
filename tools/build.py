@@ -17,7 +17,7 @@ LANGUAGES = [('', 'en-GB', 'English'), ('de', 'de', 'Deutsch'), ('fr', 'fr', 'Fr
              ('ja', 'ja', '日本語'), ('ko', 'ko', '한국어'), ('zh-hans', 'zh-Hans', '简体中文'), ('zh-hant', 'zh-Hant', '繁體中文')]
 
 # The watch's own screens and the credits stay in English, and so does the language menu.
-KEEP = r'<div class="wrist".*?(?=<div class="chapters">)|<p class="credits".*?</p>|<button class="piece[^>]*>[^<]*|<!--languages-->.*?<!--/languages-->|<script.*?</script>'
+KEEP = r'<!--watch-->.*?<!--/watch-->|<div class="wrist".*?(?=<div class="chapters">)|<p class="credits".*?</p>|<button class="piece[^>]*>[^<]*|<!--languages-->.*?<!--/languages-->|<script.*?</script>'
 BLOCK = r'<(?P<tag>title|h1|h2|h3|summary|li|p)(?P<rest>(?! class="go")(?: [^>]*)?)>(?P<text>(?:(?!<(?:div|h3|p|li|ul)\b).)*?)</(?P=tag)>'
 SMALL = r'<(?P<tag2>a|button|strong|span)(?P<rest2>(?: [^>]*)?)>(?P<text2>[^<]+)</(?P=tag2)>'
 ATTRIBUTE = r'(?P<before>(?:alt|aria-label|data-name|(?:name="description"|property="og:(?:title|description)") content)=")(?P<value>[^"]+)(?=")'

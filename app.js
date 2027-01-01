@@ -2,10 +2,11 @@ import { Walk, clamp, mix, smooth, distance, elapsed, START } from './walk.js';
 import { Terrain } from './terrain.js';
 import { Watch } from './watch.js';
 import { designer } from './designer.js';
+import { pages } from './pages.js';
 
 // Files sit beside this script, whichever language's folder the page is in.
 const file = path => new URL(path, import.meta.url).href, $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
-designer($('.yours'));
+designer($('.yours')); pages($('.during'));
 
 // Where the camera is at each chapter: which way it looks, how far off and how steeply, and how much of the whole walk it keeps in view.
 const WIDE_VIEWS = [
