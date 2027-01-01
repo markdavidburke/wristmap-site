@@ -197,14 +197,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ember);outline-offs
 .size input{width:min(210px,42vw);height:42px;accent-color:#fff;cursor:pointer}.size input:disabled{opacity:.4;cursor:default}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .face>.w-clock{position:absolute;right:calc(var(--pt)*17);top:calc(var(--pt)*18);font-size:calc(var(--pt)*18);font-weight:560}
-.piece{--k:1;position:absolute;z-index:2;display:flex;align-items:center;gap:calc(var(--pt)*4*var(--k));padding:calc(var(--pt)*2) calc(var(--pt)*3);border:0;background:none;color:var(--ink);font:650 calc(var(--pt)*17*var(--k))/1.05 var(--rounded);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 0 calc(var(--pt)*3) #fff,0 0 calc(var(--pt)*4) #fff}
+.piece{--k:1;position:absolute;z-index:2;will-change:transform;display:flex;align-items:center;gap:calc(var(--pt)*4*var(--k));padding:calc(var(--pt)*2) calc(var(--pt)*3);border:0;background:none;color:var(--ink);font:650 calc(var(--pt)*17*var(--k))/1.05 var(--rounded);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 0 calc(var(--pt)*3) #fff,0 0 calc(var(--pt)*4) #fff}
 .piece svg{height:.92em;width:.92em;flex:none}
 .piece[data-ink=orange]{color:#d95600}.piece[data-ink=red]{color:#e0202b}.piece[data-ink=purple]{color:#8a35c9}.piece[data-ink=blue]{color:#3345a8}
 .piece.pill{background:#4a5bd6e8;color:#fff;text-shadow:none;border-radius:99px;padding:calc(var(--pt)*5*var(--k)) calc(var(--pt)*9*var(--k))}
 .piece.pill[data-ink=orange]{background:#e36414}.piece.pill[data-ink=red]{background:#d8303a}.piece.pill[data-ink=purple]{background:#8a35c9}.piece.pill[data-ink=blue]{background:#2b3a99}
 .piece.round{width:calc(var(--pt)*32*var(--k));height:calc(var(--pt)*32*var(--k));justify-content:center;border-radius:50%;background:#ffffffde;padding:0}
 .piece.chosen{outline:calc(var(--pt)*1.6) solid var(--ember);outline-offset:calc(var(--pt)*1.5);border-radius:calc(var(--pt)*7)}.piece.pill.chosen,.piece.round.chosen{border-radius:99px}
-.piece.held{cursor:grabbing;filter:drop-shadow(0 6px 10px #0b102955)}
+/* A shadow filter here leaves copies of the piece behind it in Safari. */
+.piece.held{cursor:grabbing}.piece.pill.held,.piece.round.held{box-shadow:0 6px 14px #0b102955}
 .tools{margin-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .tools strong{flex-basis:100%;font-weight:620;color:#fff}
 .tools div{display:flex;gap:8px}
